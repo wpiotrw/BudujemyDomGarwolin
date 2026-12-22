@@ -28,3 +28,4 @@
 | 22.12.2026 | 3.2: autor w stopce; publikacja czeka na zakończenie starej. |
 | 22.12.2026 | Źródło publikacji przełączone na GitHub Actions; usunięte pliki wersji 2.4 z katalogu głównego. |
 | 22.12.2026 | 3.3: komplet wizualizacji A–D (48), model 3D z cieniem i godziną, rzut z pomieszczeniami. |
+| 22.12.2026 | 3.3: wyraźne podświetlenie menu, ikon i przycisków pod kursorem; bieżąca strona zaznaczona w menu. |

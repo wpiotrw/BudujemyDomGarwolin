@@ -21,7 +21,7 @@ const ik = { start: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', domy: 'M3 20V10l6-5 6 5v10z
 <a class="skok" href="#tresc">Przejdź do treści</a>
 <header class="gora"><div class="szer">
   <a class="znak" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15 16 5l13 10v2H3z"/><path d="M7 19h18v8H7z" class="z2"/></svg><span>Dom w Garwolinie</span></a>
-  <nav class="glowne" aria-label="Główne menu">{MENU.map(([n, h, pod]) => <div class="poz"><a href={h} class={w(h) ? 'tu' : ''}>{n}</a><div class="pod">{pod.map(([a, b]) => <a href={b}>{a}</a>)}</div></div>)}</nav>
+  <nav class="glowne" aria-label="Główne menu">{MENU.map(([n, h, pod]) => <div class="poz"><a href={h} class={w(h) ? 'tu' : ''}>{n}</a><div class="pod">{pod.map(([a, b]) => <a href={b} class={tu === b ? 'tu' : undefined} aria-current={tu === b ? 'page' : undefined}>{a}</a>)}</div></div>)}</nav>
   <button class="ikona" data-szukaj aria-label="Szukaj"><svg viewBox="0 0 24 24"><path d={ik.szukaj}/></svg></button>
   <button class="ikona" data-motyw aria-label="Zmień motyw jasny lub ciemny"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c-5 2-11-4-9-9z"/></svg></button>
 </div></header>
@@ -39,7 +39,7 @@ const ik = { start: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', domy: 'M3 20V10l6-5 6 5v10z
   <button data-szukaj><svg viewBox="0 0 24 24"><path d={ik.szukaj}/></svg>Szukaj</button>
   <button data-wiecej><svg viewBox="0 0 24 24"><path d={ik.wiecej}/></svg>Więcej</button>
 </nav>
-<dialog id="wiecej" class="arkusz"><div class="arkg"><b>Wszystkie działy</b><button data-zamknij>Zamknij</button></div>{MENU.map(([n, h, pod]) => <div class="dz"><a class="gl" href={h}>{n}</a>{pod.map(([a, b]) => <a href={b}>{a}</a>)}</div>)}<div class="dz"><a class="gl" href="/informacje/">O raporcie, skróty i źródła</a></div><button class="guz" data-motyw>Zmień motyw jasny / ciemny</button></dialog>
+<dialog id="wiecej" class="arkusz"><div class="arkg"><b>Wszystkie działy</b><button data-zamknij>Zamknij</button></div>{MENU.map(([n, h, pod]) => <div class="dz"><a class={tu === h ? 'gl tu' : 'gl'} href={h}>{n}</a>{pod.map(([a, b]) => <a href={b} class={tu === b ? 'tu' : undefined}>{a}</a>)}</div>)}<div class="dz"><a class="gl" href="/informacje/">O raporcie, skróty i źródła</a></div><button class="guz" data-motyw>Zmień motyw jasny / ciemny</button></dialog>
 <dialog id="szukaj" class="arkusz"><div class="arkg"><label for="q">Szukaj w całym raporcie</label><button data-zamknij>Zamknij</button></div><input id="q" type="search" placeholder="np. przyłącze gazu, dach, PGE" autocomplete="off"><div id="wyniki" aria-live="polite"></div></dialog>
 <dialog id="lupa"><div class="lg"><span id="lupat"></span><div><button data-lp="-1" aria-label="Poprzedni obraz">‹</button><button data-lp="1" aria-label="Następny obraz">›</button><button data-zamknij>Zamknij</button></div></div><div class="li"><img id="lupai" alt=""></div></dialog>
 <script is:inline src="/portal.js" defer></script>
