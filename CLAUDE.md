@@ -1,8 +1,8 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 3.0 z 22.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
-- GitHub Settings > Pages > Source: „GitHub Actions”. Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
+- Wersja 3.2 z 22.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- GitHub Settings > Pages > Source: jeszcze „Deploy from a branch” – docelowo „GitHub Actions”; do tego czasu workflow czeka na starą publikację, a w katalogu głównym zostają `index.html`, `img/` i `CNAME` wersji 2.4. Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
 ## Zasady
@@ -20,3 +20,4 @@
 | Data | Zmiana |
 |---|---|
 | 22.12.2026 | Portal 3.0: podział treści na strony, 16 nowych wizualizacji, wyszukiwarka, układ na telefon, workflow publikacji. |
+| 22.12.2026 | 3.2: autor w stopce; publikacja czeka na zakończenie starej. |

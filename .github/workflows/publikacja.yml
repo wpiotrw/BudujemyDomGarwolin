@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -32,5 +33,17 @@ jobs:
       name: github-pages
       url: ${{ steps.wdrozenie.outputs.page_url }}
     steps:
+      # Dopóki w ustawieniach Pages jest „Deploy from a branch”, GitHub równolegle publikuje
+      # stare pliki z katalogu głównego. Czekamy, aż skończy, żeby ta publikacja była ostatnia.
+      - name: Czekanie na starą publikację
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 40
+          for i in $(seq 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=20" --jq '[.workflow_runs[] | select(.path | startswith("dynamic/pages")) | select(.status != "completed")] | length')
+            [ "$n" = "0" ] && break
+            sleep 10
+          done
       - id: wdrozenie
         uses: actions/deploy-pages@v5

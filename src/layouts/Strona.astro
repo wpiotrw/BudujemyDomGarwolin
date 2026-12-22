@@ -27,9 +27,10 @@ const ik = { start: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', domy: 'M3 20V10l6-5 6 5v10z
 </div></header>
 <main id="tresc"><slot /></main>
 <footer class="stopka"><div class="szer">
+  <div class="autor"><span class="mono" aria-hidden="true">PW</span><p><b>Piotr Wiśniewski</b>Autor</p></div>
   <div class="mapa">{MENU.map(([n, h, pod]) => <div><a class="gl" href={h}>{n}</a>{pod.map(([a, b]) => <a href={b}>{a}</a>)}</div>)}<div><a class="gl" href="/informacje/">O raporcie</a><a href="/informacje/#skroty">Skróty i pojęcia</a><a href="/informacje/#zrodla">Źródła</a><a href="/informacje/#historia">Historia zmian</a></div></div>
   <div class="prawa" set:html={fragment('stopka')} />
-  <p>Wersja {WERSJA} z {DATA}. Autor: Piotr Wiśniewski. Status: koncepcja do decyzji.</p>
+  <p>Wersja {WERSJA} z {DATA}. Status: koncepcja do decyzji.</p>
 </div></footer>
 <nav class="dol" aria-label="Menu na telefonie">
   <a href="/" class={tu === '/' ? 'tu' : ''}><svg viewBox="0 0 24 24"><path d={ik.start}/></svg>Start</a>
