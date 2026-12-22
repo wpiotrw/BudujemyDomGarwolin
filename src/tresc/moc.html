@@ -1,0 +1,52 @@
+<h2>Moc przyłączeniowa i bezpiecznik przedlicznikowy</h2>
+<p>Moc przyłączeniowa to największa moc, jaką dom może jednocześnie pobierać z sieci. Wpisujecie ją we wniosku, a PGE dobiera do niej zabezpieczenie przedlicznikowe (pre-meter fuse), czyli bezpiecznik w złączu ZK przed licznikiem. Do złącza ma dostęp tylko PGE.</p>
+<div class="call bad"><strong>Korekta względem wersji 1.1: 27 kW to w PGE bezpiecznik 3 × 50 A, a nie 3 × 40 A</strong>
+<p>W wersji 1.1 policzyłem moc prostym wzorem P = √3 × 400 V × I (cos φ = 1). Wychodzi z niego 27,7 kW dla 40 A i stąd błędne „27 kW = 3 × 40 A”. PGE Dystrybucja stosuje własną tabelę, w której 3 × 40 A obejmuje moce 22–26 kW, a 27–32 kW to już 3 × 50 A. Tabela odpowiada wzorowi z cos φ = 0,95 i zaokrągleniem w dół: 40 A → 26,3 kW, 50 A → 32,9 kW. To samo podpowiada Wam konfigurator PGE przy 27 kW.</p>
+<p><b>Jak to sprawdziłem:</b> PGE publikuje dokument „Moc przyłączeniowa i wielkość zabezpieczenia przedlicznikowego” (link w źródłach), ale jego serwer blokuje pobieranie z mojego środowiska, więc nie przeczytałem go bezpośrednio. Tabelę 3-fazową z wartościami PGE przytacza forum elektroda.pl. Każdy jej wiersz (16 A → 7–10 kW, 25 A → 14–16 kW, 32 A → 17–21 kW, 40 A → 22–26 kW, 50 A → 27–32 kW, 63 A → 33–40 kW) zgadza się z wyliczeniem dla cos φ = 0,95; przy 63 A górną granicę 40 kW wyznacza grupa przyłączeniowa V. Mamy więc trzy zgodne wskazania: tabelę z forum, ten wzór i Wasz konfigurator. Ostatecznie wartość zabezpieczenia i tak wpisuje PGE w warunkach przyłączenia.</p>
+</div>
+<div class="tw"><table class="num">
+<thead><tr><th>Bezpiecznik przedlicznikowy (3 fazy)</th><th>Moc przyłączeniowa wg tabeli PGE</th><th>Grupa przyłączeniowa</th><th>Opłata za przyłączenie, przykład (kablowe, netto / brutto)</th></tr></thead>
+<tbody>
+<tr><th scope="row">3 × 25 A</th><td>14–16 kW</td><td>V</td><td>16 kW: 1 472,32 / 1 810,95 zł</td></tr>
+<tr><th scope="row">3 × 32 A</th><td>17–21 kW</td><td>V</td><td>21 kW: 1 932,42 / 2 376,88 zł</td></tr>
+<tr><th scope="row">3 × 40 A</th><td>22–26 kW</td><td>V</td><td>26 kW: 2 392,52 / 2 942,80 zł</td></tr>
+<tr><th scope="row"><b>3 × 50 A</b></th><td><b>27–32 kW</b></td><td>V</td><td><b>27 kW: 2 484,54 / 3 055,98 zł</b><br/>32 kW: 2 944,64 / 3 621,91 zł</td></tr>
+<tr><th scope="row">3 × 63 A</th><td>33–40 kW</td><td>V (do 40 kW i do 63 A)</td><td>40 kW: 3 680,80 / 4 527,38 zł</td></tr>
+</tbody></table></div>
+<p class="cap">Opłata = 92,02 zł netto za każdy kW mocy przyłączeniowej (taryfa PGE Dystrybucja na 2026 r., grupa V, przyłącze kablowe) + 23% VAT. Do tego 43,73 zł netto za każdy metr przyłącza ponad 200 m, co tu nie występuje. Opłata zależy od kW, a nie od wielkości bezpiecznika. Grupa V obejmuje przyłącza do 40 kW z zabezpieczeniem do 63 A.</p>
+<h3>Ile mocy potrzebuje dom ok. 130 m² z pompą ciepła, indukcją i ładowarką</h3>
+<p>Nowy dom ok. 130 m² spełniający obecne warunki techniczne (WT 2021) potrzebuje zwykle ok. 4,5–6 kW ciepła przy temperaturze obliczeniowej −18 do −20 °C (Garwolin leży blisko granicy II i III strefy klimatycznej; projektant przyjmie wartość z normy PN-EN 12831). Przyjąłem 35–45 W/m². To orientacyjny szacunek, a dokładną wartość daje obliczenie strat ciepła (OZC) w projekcie instalacji. Taką moc pokrywa pompa ciepła powietrze–woda 6–8 kW.</p>
+<div class="tw"><table class="num">
+<thead><tr><th>Odbiornik</th><th>moc maks. z sieci</th><th>zimowy wieczór, najgorszy przypadek</th><th>zimowy wieczór, typowo</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pompa ciepła o mocy grzewczej 6–8 kW – sprężarka (przy mrozie)</th><td>2,5–3 kW</td><td>3 kW</td><td>2 kW</td></tr>
+<tr><th scope="row">Grzałka wspomagająca w pompie ciepła (zwykle 3/6/9 kW, nastawa 6 kW)</th><td>6 kW</td><td>6 kW</td><td>0 kW</td></tr>
+<tr><th scope="row">Ładowarka samochodu (wallbox 3 × 16 A)</th><td>11 kW</td><td>11 kW</td><td>3,7–7 kW</td></tr>
+<tr><th scope="row">Płyta indukcyjna (4 pola, 3 fazy)</th><td>7,4 kW</td><td>5 kW</td><td>2,5 kW</td></tr>
+<tr><th scope="row">Piekarnik</th><td>3,5 kW</td><td>2,5 kW</td><td>0 kW</td></tr>
+<tr><th scope="row">Klimatyzacja (latem, zamiast grzania)</th><td>1–1,5 kW</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">Rekuperacja, oświetlenie, lodówka, RTV, pralka/zmywarka, czajnik</th><td>3–4 kW</td><td>2,5 kW</td><td>1,5 kW</td></tr>
+<tr><th scope="row"><b>Razem</b> (pierwsza kolumna: suma mocy urządzeń; pozostałe: pobór jednoczesny)</th><td>≈ 35 kW zainstalowane</td><td><b>≈ 30 kW</b></td><td><b>≈ 10–15 kW</b></td></tr>
+</tbody></table></div>
+<p class="cap">Moce typowe, do potwierdzenia w kartach katalogowych wybranych urządzeń. Grzałka wspomagająca włącza się tylko przy dużym mrozie albo przy dezynfekcji ciepłej wody, a jej nastawę można ograniczyć w sterowniku pompy.</p>
+<h3>Co jest najbardziej potrzebne – kolejność ważności</h3>
+<ol>
+<li><b>Pompa ciepła</b> – pracuje godzinami, ale sama sprężarka pobiera tylko 2–3 kW. Duży skok mocy daje dopiero grzałka. Jeśli sterownik zablokuje grzałkę, gdy ładuje się samochód, problem znika.</li>
+<li><b>Ładowarka samochodu</b> – największy pojedynczy odbiornik (11 kW), ale najłatwiejszy do sterowania. Wallbox z dynamicznym zarządzaniem mocą (dynamic load management) mierzy pobór całego domu i sam zmniejsza moc ładowania w szczycie. Warto go mieć przy każdej mocy przyłączeniowej.</li>
+<li><b>Indukcja i piekarnik</b> – krótkie szczyty wieczorem. Ich nie da się przesunąć w czasie, więc to one wyznaczają minimalny zapas.</li>
+</ol>
+<div class="call ok"><strong>Rekomendacja: wniosek na 27 kW – PGE przydzieli 3 × 50 A</strong>
+<p>27 kW pokrywa typowy zimowy wieczór z dużym zapasem, a najgorszy przypadek (ok. 30 kW) obsłuży wallbox z zarządzaniem mocą. Bezpiecznik 3 × 50 A (w PGE dla 27–32 kW) pozwala w przyszłości zwiększyć moc do 32 kW bez wymiany zabezpieczenia – np. pod drugi samochód elektryczny albo większą pompę ciepła (wymaga to osobnego wniosku do PGE). Różnica w opłacie między 26 kW (3 × 40 A) a 27 kW (3 × 50 A) to tylko 92,02 zł netto. Wyższa moc nie podnosi też rachunków co miesiąc: w taryfach G11 i G12 opłata sieciowa stała zależy od tego, czy przyłącze jest jednofazowe, czy trójfazowe (w 2026 r. 9,98 zł/mies. netto dla 3 faz w G11), a nie od liczby kW.</p>
+<p><b>Kiedy wystarczy mniej:</b> 22–26 kW (3 × 40 A) też obsłuży ten dom, pod warunkiem że wallbox ma zarządzanie mocą, a grzałka pompy jest blokowana podczas ładowania. Oszczędność w opłacie przyłączeniowej to ok. 90–460 zł netto, więc nie warto schodzić niżej, jeśli nie ma innych powodów.</p>
+</div>
+<div class="tw"><table>
+<thead><tr><th>Wariant</th><th>Plusy</th><th>Minusy</th></tr></thead>
+<tbody>
+<tr><th scope="row">21 kW / 3 × 32 A</th><td>najtańsza opłata (ok. 1 932 zł netto)</td><td>konieczne ograniczanie ładowania i blokada grzałki w mrozy; mały zapas</td></tr>
+<tr><th scope="row">22–26 kW / 3 × 40 A</th><td>wystarczy przy zarządzaniu mocą; cieńszy WLZ i mniejsze zabezpieczenia w domu</td><td>mniejszy zapas na drugie auto; przy 26 kW oszczędność względem 27 kW to tylko ok. 92 zł netto</td></tr>
+<tr><th scope="row"><b>27 kW / 3 × 50 A</b></th><td><b>pompa ciepła, indukcja i ładowanie auta naraz; zapas na przyszłość</b></td><td>WLZ i rozdzielnica muszą być dobrane do 50 A (grubszy kabel niż przy 40 A)</td></tr>
+<tr><th scope="row">32 kW / 3 × 50 A</th><td>maksimum przy tym samym bezpieczniku</td><td>ok. 460 zł netto drożej niż 27 kW przy tym samym bezpieczniku – dla jednego auta zbędne</td></tr>
+</tbody></table></div>
+<div class="call warn"><strong>Co przekazać elektrykowi i projektantowi</strong>
+<p>Przy 3 × 50 A przekrój kabla WLZ (wewnętrznej linii zasilającej, od złącza ZK do rozdzielnicy w domu) projektant dobiera do prądu 50 A, długości trasy (w tym raporcie ok. 9–15 m, w wariancie D na działce 2224 ok. 27–33 m) i sposobu ułożenia. Zabezpieczenie główne w rozdzielnicy domu musi być selektywne względem bezpiecznika 50 A w złączu, żeby zwarcie w domu nie przepalało bezpiecznika w ZK. Moc mikroinstalacji fotowoltaicznej nie może przekroczyć mocy przyłączeniowej, więc przy 27 kW nie ogranicza to domowej instalacji PV (przyłączenie mikroinstalacji jest bezpłatne).</p>
+</div>

@@ -1,0 +1,1 @@
+for h in sg1 abakon flix vizja; do for v in "A lot" "A ogrod" "A ulica" "C lot"; do set -- $v; o=final/${h}_$1_$2.png; [ -f $o ] || python3 scene4.py $h $1 $2 1600 1067 40 /home/claude/r3d/$o 2>&1 | grep -E 'Error|Saved'; done; done; echo KONIEC

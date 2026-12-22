@@ -1,0 +1,42 @@
+---
+import Strona from '../layouts/Strona.astro';
+import KartaDomu from '../components/KartaDomu.astro';
+import { DOMY } from '../data/portal.js';
+import { obraz } from '../lib/tresc.js';
+const tematy = [
+  ['/plan-miejscowy/', 'Plan miejscowy', 'Dach 30–45°, parter do 1 m nad terenem. Dwa z czterech domów wymagają zmiany projektu.'],
+  ['/media/', 'Media i koszty przyłączy', 'Łącznie ok. 20–36 tys. zł na każdej z działek.'],
+  ['/media/wnioski/', 'Wnioski do PGE, PWiK i PSG', 'Formularze krok po kroku, z podpowiedziami do każdego pola.'],
+  ['/technologia/', 'Technologia ścian', 'Szkielet, keramzytobeton czy żelbet – oraz opinie właścicieli.'],
+  ['/koszty/', 'Pompa ciepła czy gaz', 'Koszty roczne i porównanie urządzeń.'],
+  ['/krok-po-kroku/teren/', 'Teren i droga dojazdowa', 'Na jaką wysokość wysypać drogę i jak posadowić dom.'],
+];
+const kroki = ['Wypis i wyrys z planu miejscowego', 'Pytania do producentów o dach', 'Warunki przyłączenia mediów', 'Dojazd i zjazd na działkę', 'Projekt i pozwolenie na budowę'];
+---
+<Strona start tytul="Dom w Garwolinie" opis="Dwie działki i cztery domy parterowe w Garwolinie: wizualizacje, koszty, media i formalności.">
+<section class="hero">
+  <div class="hfoto" set:html={obraz('nowe_flix_A_ulica', 'Dom parterowy 120 na działce 2221, widok od ul. Brzozowej – wizualizacja', { sizes: '100vw', lazy: false })} />
+  <div class="szer htekst"><h1>Dom Garwolin – działki, wizualizacje</h1><p>Budowa domu parterowego w Garwolinie: wizualizacje, koszty, media i formalności w jednym miejscu.</p>
+  <div class="guziki"><a class="guz pelny" href="/domy/">Porównaj domy</a><a class="guz" href="/dzialki/">Zobacz działki</a></div></div>
+</section>
+<section class="pas"><div class="szer">
+  <div class="nagl"><h2>Cztery domy</h2><p>Każdy pokazany na działce 2221, w tych samych warunkach. Ceny obejmują różny zakres prac, więc porównujcie je z opisem.</p></div>
+  <div class="domy4">{DOMY.map(d => <KartaDomu d={d} />)}</div>
+</div></section>
+<section class="pas ciemny"><div class="szer">
+  <div class="nagl"><h2>Która działka?</h2><p>Obie mają 30,5 × 36 m. Różnią się słońcem, dojazdem i dostępem do sieci.</p></div>
+  <div class="dwie">
+    <a href="/dzialki/2221/"><span set:html={obraz('nowe_sg1_A_lot', 'Działka 2221 z domem Model S+G1, widok z lotu')} /><div><h3>Działka 2221</h3><p>Ogród i salon od słonecznej, prywatnej strony, krótki podjazd. Gaz przy działce, prąd trzeba doprowadzić z 39–45 m.</p><b>Lepsza do mieszkania, wariant A</b></div></a>
+    <a href="/dzialki/2224/"><span set:html={obraz('nowe_sg1_C_lot', 'Działka 2224 z domem Model S+G1, widok z lotu')} /><div><h3>Działka 2224</h3><p>Prąd tuż przy granicy i krótsza kanalizacja. Słońce jest od strony ulicy, więc trzeba wybrać: krótki podjazd albo słoneczny salon.</p><b>Łatwiejsza do podłączenia, wariant C lub D</b></div></a>
+  </div>
+  <p class="uw">Dziś przy obu działkach ulica jest tylko pasem trawy. Dojazd trzeba uzgodnić z Urzędem Miasta. <a href="/krok-po-kroku/#k-drogi">Co sprawdzić</a></p>
+</div></section>
+<section class="pas"><div class="szer">
+  <div class="nagl"><h2>Co trzeba wiedzieć</h2></div>
+  <div class="tematy">{tematy.map(([h, t, o]) => <a href={h}><h3>{t}</h3><p>{o}</p></a>)}</div>
+</div></section>
+<section class="pas kroki"><div class="szer">
+  <div class="nagl"><h2>Od czego zacząć</h2><p>Kolejność jest ważna: każdy krok potrzebuje wyniku poprzedniego.</p></div>
+  <ol>{kroki.map(k => <li>{k}</li>)}</ol><a class="guz" href="/krok-po-kroku/">Pełna lista kroków</a>
+</div></section>
+</Strona>

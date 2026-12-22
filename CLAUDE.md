@@ -1,19 +1,22 @@
-# CLAUDE.md – BudujemyDomGarwolin
+# CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Strona publiczna: https://domgarwolin.azureme.pl (GitHub Pages, gałąź `main`, katalog główny, plik `CNAME`, wymuszony HTTPS).
-- Aktualna wersja raportu: **2.4 z 23.11.2026**.
-- Źródłem treści jest prywatna wersja raportu; ten katalog zawiera wyłącznie wersję publiczną.
+- Wersja 3.0 z 22.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- GitHub Settings > Pages > Source: „GitHub Actions”. Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
+- Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
 ## Zasady
-- Bez danych osobowych i finansowych rodziny (dochody, dzieci, wydatki) – w tekście **i na obrazach**. Sprawdzić przed każdym commitem.
-- Autor: Piotr Wiśniewski. Bez nazwy pracodawcy.
-- Prawa autorskie: wszelkie prawa zastrzeżone (`COPYRIGHT.md`), bez otwartej licencji.
-- Każda zmiana treści = nowy wiersz w tabeli „Historia zmian” na stronie, z rzeczywistą datą.
-- Strona ma `noindex, nofollow` i plik `.nojekyll`.
+- Bez danych osobowych i finansowych rodziny – w tekście i na obrazach. Autor: Piotr Wiśniewski, bez nazwy pracodawcy.
+- Treść poprawiać w `src/tresc/`; po zmianie `npm run build` i `python3 tools/kontrola.py`.
+- Każda zmiana treści: nowy wiersz w `src/tresc/historia.html` oraz `WERSJA` i `DATA` w `src/data/portal.js`.
+- Do czytelnika „Wy”; skróty wyjaśniać przy pierwszym użyciu; tabela skrótów w `src/tresc/skroty.html`.
+- Wizualizacje: wymiary domów i działek z danych, ogród i ogrodzenie to propozycja – zawsze z podpisem „poglądowa”.
+- Kopie zapasowe: C:\Users\piowis\Documents\ClaudeBackups\Backups\
 
-## Historia zmian repozytorium
+## Dalszy plan
+1. Model 3D do obracania (model-viewer). 2. Przełączniki dzień/wieczór i wariantów, cień godzina po godzinie. 3. Interaktywny rzut z pokojami. 4. Wizualizacje wariantów B i D.
+
+## Historia zmian
 | Data | Zmiana |
 |---|---|
-| 18.10.2026 | v2.1–2.3: publikacja strony, zgodność z MPZP, porównanie mediów, drogi istniejące i wyznaczone, prawa autorskie, poziom drogi i przekrój. |
-| 23.11.2026 | v2.4: przegląd językowy i merytoryczny całego raportu; dodano ten plik CLAUDE.md. |
+| 22.12.2026 | Portal 3.0: podział treści na strony, 16 nowych wizualizacji, wyszukiwarka, układ na telefon, workflow publikacji. |

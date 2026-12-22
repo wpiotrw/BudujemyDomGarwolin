@@ -1,0 +1,28 @@
+---
+import Strona from '../../layouts/Strona.astro';
+import KartaDomu from '../../components/KartaDomu.astro';
+import { DOMY } from '../../data/portal.js';
+import { obraz, fragment, kolumna, wizytowka, pelny } from '../../lib/tresc.js';
+export function getStaticPaths() { return DOMY.map((d, i) => ({ params: { dom: d.slug }, props: { d, i } })); }
+const { d, i } = Astro.props;
+const wid = [['A_lot', 'Z lotu', 'Działka 2221, wariant A – widok od ul. Brzozowej, letni wieczór'], ['A_ulica', 'Od ulicy', 'Działka 2221, wariant A – od ul. Brzozowej, letni wieczór'], ['A_ogrod', 'Od ogrodu', 'Działka 2221, wariant A – ogród i taras, letnie popołudnie'], ['C_lot', 'Działka 2224', 'Działka 2224, wariant C – widok od ul. Świerkowej, letnie przedpołudnie']];
+const plan = kolumna('zgodnosc', d.kol), dane = kolumna('domy-tabela', d.kol);
+const spis = [['dane', 'Dane i cena'], ['plan', 'Plan miejscowy'], ['ocena', 'Ściany i ryzyka'], ['dz2221', 'Na działce 2221'], ['dz2224', 'Na działce 2224']];
+---
+<Strona tytul={d.nazwa} opis={`${d.nazwa}, ${d.firma}: wizualizacje, wymiary, cena, zgodność z planem i ustawienie na działkach.`}>
+<section class="dhero">
+  <div class="scena" data-scena>{wid.map(([k, , o], j) => <figure class={j ? '' : 'on'} data-w={k}><button class="zoom" data-src={pelny(`nowe_${d.id}_${k}`)} aria-label="Powiększ" set:html={obraz(`nowe_${d.id}_${k}`, `${d.nazwa}: ${o}`, { sizes: '100vw', lazy: j > 0 })} /><figcaption>{o}</figcaption></figure>)}</div>
+  <div class="szer dpas"><div class="seg" role="group" aria-label="Widok">{wid.map(([k, n], j) => <button data-w={k} aria-pressed={j ? 'false' : 'true'}>{n}</button>)}</div>
+  <p class="uwaga">Wizualizacja poglądowa. Wymiary domu i działki są zgodne z planem; ogród, taras i ogrodzenie to propozycja, a utwardzona ulica to stan docelowy.</p></div>
+</section>
+<div class="szer dtyt"><div><p class="nad"><a href="/domy/">Cztery domy</a></p><h1>{d.nazwa}</h1><p class="firma">{d.firma}</p></div>
+<dl class="klucz"><div><dt>Powierzchnia</dt><dd>{d.metraz}</dd></div><div><dt>Obrys</dt><dd>{d.obrys}</dd></div><div><dt>Garaż</dt><dd>{d.garaz}</dd></div><div><dt>Cena</dt><dd>{d.cena}</dd><small>{d.cenaOpis}</small></div></dl></div>
+<div class="szer uklad"><nav class="spis" aria-label="Na tej stronie">{spis.map(([a, b]) => <a href={`#${a}`}>{b}</a>)}</nav>
+<div class="art">
+  <section id="dane"><h2>Dane i cena</h2><dl class="lista">{dane.map(([a, b]) => <div><dt set:html={a} /><dd set:html={b} /></div>)}</dl></section>
+  <section id="plan"><h2>Zgodność z planem miejscowym</h2><dl class="lista">{plan.map(([a, b]) => <div><dt set:html={a} /><dd set:html={b} /></div>)}</dl><p><a href="/plan-miejscowy/">Wszystkie ustalenia planu i porównanie domów</a></p></section>
+  <section id="ocena"><h2>Ściany i ryzyka</h2><div class="wizyt" set:html={wizytowka(i)} /><p><a href="/technologia/">Technologia ścian i opinie właścicieli</a></p></section>
+  {['2221', '2224'].map(p => <section id={`dz${p}`}><h2>Na działce {p}</h2><div set:html={fragment(`dom-${d.id}-${p}`)} /></section>)}
+  <section><h2>Pozostałe domy</h2><div class="domy4 trzy">{DOMY.filter(x => x !== d).map(x => <KartaDomu d={x} />)}</div></section>
+</div></div>
+</Strona>

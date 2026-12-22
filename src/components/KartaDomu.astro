@@ -1,0 +1,12 @@
+---
+import { obraz } from '../lib/tresc.js';
+const { d, kotwica = '', widok = 'A_lot' } = Astro.props;
+const zn = { ok: '✔', no: '✘', ck: '!' }[d.plan];
+---
+<a class="kdom" href={`/domy/${d.slug}/${kotwica}`}>
+  <div class="kfoto" set:html={obraz(`nowe_${d.id}_${widok}`, `${d.nazwa} – wizualizacja z lotu`, { sizes: '(min-width:900px) 600px, 100vw' })} />
+  <div class="kopis"><p class="firma">{d.firma}</p><h3>{d.nazwa}</h3><p class="has">{d.haslo}</p>
+  <dl><div><dt>Pow. użytkowa</dt><dd>{d.metraz}</dd></div><div><dt>Garaż</dt><dd>{d.garaz}</dd></div><div><dt>Ściany</dt><dd>{d.sciany}</dd></div></dl>
+  <p class="cena"><b>{d.cena}</b><span>{d.cenaOpis}</span></p>
+  <p class={`plan ${d.plan}`}><span class={`mk ${d.plan}`}>{zn}</span>Plan miejscowy: {d.planOpis}</p></div>
+</a>

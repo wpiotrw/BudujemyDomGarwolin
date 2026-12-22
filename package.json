@@ -1,0 +1,18 @@
+{
+  "name": "dom-w-garwolinie",
+  "type": "module",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "obrazy": "node tools/obrazy.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "kontrola": "python3 tools/kontrola.py"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "astro": "^7.5.3",
+    "node-html-parser": "^9.0.22",
+    "sharp": "^0.35.6"
+  }
+}

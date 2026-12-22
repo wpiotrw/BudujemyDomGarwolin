@@ -16,4 +16,4 @@ Poniższe materiały nie są objęte prawami autora strony i podlegają warunkom
 | Sieci uzbrojenia terenu (GESUT) | Starostwo Powiatowe w Garwolinie przez Krajową Integrację Uzbrojenia Terenu (GUGiK) | jw. |
 | Plany miejscowe (MPZP nr 007 i 003) | Urząd Miasta Garwolina; Krajowa Integracja MPZP (GUGiK) | akty prawa miejscowego |
 | Rzuty, wymiary i opisy domów | Domy i Dachy, Abakon, FLiXHOME, Vizja Development | prawa do projektów należą do producentów; na stronie – schematy odtworzone do porównania |
-| Tekstury, niebo i rośliny w wizualizacjach | Poly Haven | CC0 (domena publiczna) |
+| Tekstury, niebo i modele w wizualizacjach | Poly Haven, ambientCG | CC0 (domena publiczna) |
