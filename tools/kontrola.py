@@ -33,7 +33,7 @@ for f,p in P.items():
 print('Bledy odsylaczy:',err)
 for f,p in P.items():
     for h in p.select('[hidden]'):
-        if h.get('data-vp') not in('B','D'): print('UKRYTE',f,h.name,h.get('class')); err+=1
+        if h.get('data-vp') not in('B','D') and not set(h.get('class') or [])&{'o3narz','o3kom','o3ster'}: print('UKRYTE',f,h.name,h.get('class')); err+=1
 for w in ('APN','pensj','zarob',' żona ',' żony ','22 000','przychodu JDG'):
     for f,p in P.items():
         for m in re.finditer(w,p.get_text(' ')): print('OSOBOWE?',w,f,p.get_text(' ')[max(0,m.start()-50):m.end()+40].replace('\n',' '))

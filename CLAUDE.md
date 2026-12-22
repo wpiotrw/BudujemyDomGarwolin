@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 3.2 z 22.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 3.3 z 22.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -13,8 +13,13 @@
 - Wizualizacje: wymiary domów i działek z danych, ogród i ogrodzenie to propozycja – zawsze z podpisem „poglądowa”.
 - Kopie zapasowe: C:\Users\piowis\Documents\ClaudeBackups\Backups\
 
+## Model 3D i wizualizacje
+- Scena: `wizualizacje/scena.py <dom> <A|B|C|D> <lot|ulica|ogrod> 1600 1067 22 plik.png` (Blender/bpy); `glb` jako widok eksportuje model, potem `tools/modele.sh`.
+- Wariant C w oknie 3D i na renderach to odbicie wariantu A. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
+- Rzuty: `src/data/rzuty.json` z `wizualizacje/houses_data.py`; suma powierzchni musi się zgadzać z danymi producenta.
+
 ## Dalszy plan
-1. Model 3D do obracania (model-viewer). 2. Przełączniki dzień/wieczór i wariantów, cień godzina po godzinie. 3. Interaktywny rzut z pokojami. 4. Wizualizacje wariantów B i D.
+1. Galerie B i D na stronach działek. 2. Sąsiednie domy w modelu 3D, żeby liczyć ich cień. 3. Wnętrza.
 
 ## Historia zmian
 | Data | Zmiana |
@@ -22,3 +27,4 @@
 | 22.12.2026 | Portal 3.0: podział treści na strony, 16 nowych wizualizacji, wyszukiwarka, układ na telefon, workflow publikacji. |
 | 22.12.2026 | 3.2: autor w stopce; publikacja czeka na zakończenie starej. |
 | 22.12.2026 | Źródło publikacji przełączone na GitHub Actions; usunięte pliki wersji 2.4 z katalogu głównego. |
+| 22.12.2026 | 3.3: komplet wizualizacji A–D (48), model 3D z cieniem i godziną, rzut z pomieszczeniami. |

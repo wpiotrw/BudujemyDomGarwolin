@@ -1,0 +1,52 @@
+---
+import { obraz } from '../lib/tresc.js';
+const { d } = Astro.props;
+const WAR = [['A', '2221', 'front od ul. Brzozowej'], ['B', '2221', 'front na wschód'], ['C', '2224', 'front od ul. Świerkowej'], ['D', '2224', 'front na wschód']];
+---
+<section class="o3 szer" id="model" data-okno3d={d.id}>
+  <div class="o3nag"><h2>Model 3D i cień</h2><p>Obróćcie dom, zmieńcie jego ustawienie na działce oraz porę dnia. Cień jest liczony z położenia słońca w Garwolinie.</p></div>
+  <div class="o3scena"><div class="o3plotno"></div>
+    <button class="o3start" type="button"><Fragment set:html={obraz(`nowe_${d.id}_A_lot`, '', { sizes: '100vw' })} /><span>Otwórz model 3D</span></button>
+    <div class="o3narz" hidden><button data-o="l" aria-label="Obróć w lewo">⟲</button><button data-o="p" aria-label="Obróć w prawo">⟳</button><button data-o="+" aria-label="Przybliż">+</button><button data-o="-" aria-label="Oddal">−</button><button data-o="r" class="tx">Widok początkowy</button><button data-o="e" class="tx">Pełny ekran</button></div>
+    <div class="o3kom" hidden aria-hidden="true"><svg viewBox="-20 -20 40 40"><circle r="18"/><g><path d="M0-6 5 13 0 9-5 13z"/><text y="-8">N</text></g></svg></div>
+    <p class="o3stan" role="status"></p>
+  </div>
+  <div class="o3ster" hidden>
+    <fieldset><legend>Ustawienie domu</legend><div class="o3war">{WAR.map(([w, n, o], i) => <button type="button" data-w={w} aria-pressed={i ? 'false' : 'true'}><b>{w} · działka {n}</b><span>{o}</span></button>)}</div></fieldset>
+    <fieldset><legend>Dzień roku</legend><div class="seg2">{[['lato', '21 czerwca'], ['rownonoc', '21 marca'], ['zima', '21 grudnia']].map(([k, n], i) => <button type="button" data-d={k} aria-pressed={i ? 'false' : 'true'}>{n}</button>)}</div></fieldset>
+    <fieldset class="o3czas"><legend>Godzina: <output>13:00</output></legend><input type="range" min="4" max="22" step="0.25" value="13" aria-label="Godzina">
+      <div class="seg2"><button type="button" data-c="dzien">Dzień</button><button type="button" data-c="wieczor">Wieczór</button><button type="button" data-c="graj" aria-pressed="false">Cały dzień</button></div><p class="o3sl" aria-live="off"></p></fieldset>
+  </div>
+  <p class="uwaga">Model uproszczony, poglądowy: teren jest płaski, a domów i drzew sąsiadów nie ma. Wymiary domu i działki są zgodne z danymi, ogród i ogrodzenie to propozycja. Kąt dachu Padiglione 4 (38°) i Domu parterowego 126,89 (30°) przyjęliśmy, bo producenci go nie podają.</p>
+</section>
+<script>
+import { slonce, hhmm } from '../skrypty/slonce.js';
+for (const el of document.querySelectorAll('[data-okno3d]')) {
+  const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)], stan = { w: 'A', d: 'lato', t: 13 }; let ok = null, gra = 0;
+  const STR = ['północy', 'północnego wschodu', 'wschodu', 'południowego wschodu', 'południa', 'południowego zachodu', 'zachodu', 'północnego zachodu'];
+  const opis = () => { const { az, el: e } = slonce(stan.d, stan.t); $('output').textContent = hhmm(stan.t); $('input').value = stan.t; $('.o3sl').textContent = e < 0 ? 'Słońce jest pod horyzontem.' : `Słońce świeci z ${STR[Math.round(az / 45) % 8]}, ${Math.round(e)}° nad horyzontem.`; };
+  const stop = () => { cancelAnimationFrame(gra); gra = 0; $('[data-c=graj]').setAttribute('aria-pressed', 'false'); $('[data-c=graj]').textContent = 'Cały dzień'; };
+  const czas = t => { stan.t = t; opis(); ok?.swiatlo(); };
+  const wciśnij = (s, b) => $$(s).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('.o3start').addEventListener('click', async e => {
+    const b = e.currentTarget; if (b.disabled) return; b.disabled = true; $('.o3stan').textContent = 'Wczytuję model…';
+    try {
+      const { otworz } = await import('../skrypty/okno3d.js');
+      ok = await otworz($('.o3plotno'), el.dataset.okno3d, stan, z => { if (z.kompas !== undefined) $('.o3kom g').setAttribute('transform', `rotate(${-z.kompas})`); if (z.laduje !== undefined) $('.o3stan').textContent = z.laduje ? 'Wczytuję model…' : ''; });
+      b.hidden = true; for (const s of ['.o3narz', '.o3kom', '.o3ster']) $(s).hidden = false; el.classList.add('gotowe'); opis(); el.dataset.gotowe = '1';
+    } catch (x) { console.error(x); b.disabled = false; $('.o3stan').textContent = 'Nie udało się otworzyć modelu 3D w tej przeglądarce. Wizualizacje powyżej pokazują te same ustawienia.'; }
+  });
+  $('.o3plotno').addEventListener('wheel', e => { if (!e.ctrlKey && !document.fullscreenElement) e.stopPropagation(); }, { capture: true, passive: true });
+  $('input').addEventListener('input', e => { stop(); czas(+e.target.value); });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !ok) return; const { w, d, c, o } = b.dataset;
+    if (w) { wciśnij('[data-w]', b); ok.wariant(w).catch(() => { $('.o3stan').textContent = 'Nie udało się wczytać tego ustawienia.'; }); }
+    if (d) { wciśnij('[data-d]', b); stan.d = d; czas(stan.t); }
+    if (c === 'dzien') { stop(); czas(13); } if (c === 'wieczor') { stop(); czas(stan.d === 'lato' ? 21 : stan.d === 'zima' ? 15.75 : 18.25); }
+    if (c === 'graj') { if (gra) return stop(); b.setAttribute('aria-pressed', 'true'); b.textContent = 'Zatrzymaj'; const [p, k] = { lato: [4.25, 21.25], rownonoc: [5.75, 18.25], zima: [7.5, 15.75] }[stan.d]; let t0; const krok = n => { t0 ??= n; const u = (n - t0) / 14000; if (u >= 1) { czas(k); return stop(); } czas(p + (k - p) * u); gra = requestAnimationFrame(krok); }; gra = requestAnimationFrame(krok); }
+    if (o === 'l' || o === 'p') ok.obrot(o === 'l' ? -.4 : .4); if (o === '+') ok.zblizenie(.8); if (o === '-') ok.zblizenie(1.25); if (o === 'r') ok.kamera();
+    if (o === 'e') document.fullscreenElement ? document.exitFullscreen() : $('.o3scena').requestFullscreen?.();
+  });
+  if (!document.fullscreenEnabled) $('[data-o=e]').remove();
+}
+</script>

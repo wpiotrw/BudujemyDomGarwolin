@@ -17,3 +17,4 @@ Poniższe materiały nie są objęte prawami autora strony i podlegają warunkom
 | Plany miejscowe (MPZP nr 007 i 003) | Urząd Miasta Garwolina; Krajowa Integracja MPZP (GUGiK) | akty prawa miejscowego |
 | Rzuty, wymiary i opisy domów | Domy i Dachy, Abakon, FLiXHOME, Vizja Development | prawa do projektów należą do producentów; na stronie – schematy odtworzone do porównania |
 | Tekstury, niebo i modele w wizualizacjach | Poly Haven, ambientCG | CC0 (domena publiczna) |
+| Biblioteka three.js (okno 3D), dekoder meshoptimizer | autorzy three.js; Arseny Kapoulkine | licencja MIT, pełny tekst: `public/licencje.txt` |

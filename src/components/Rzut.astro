@@ -1,0 +1,22 @@
+---
+import RZ from '../data/rzuty.json';
+const { d } = Astro.props; const h = RZ[d.id];
+const ST = { d: 'Strefa dzienna', n: 'Pokoje i sypialnie', l: 'Łazienki', k: 'Komunikacja', g: 'Garderoby i spiżarnie', t: 'Pomieszczenie techniczne', gar: 'Garaż' };
+const pl = r => { const q = r.reduce((a, b) => (b[2] - b[0]) * (b[3] - b[1]) > (a[2] - a[0]) * (a[3] - a[1]) ? b : a); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; };
+const suma = h.p.reduce((a, q) => a + parseFloat(q.m2.replace(',', '.')), 0).toFixed(2).replace('.', ',');
+const uz = Object.keys(ST).filter(z => h.p.some(q => q.z === z));
+---
+<div class="rzut" data-rzut>
+  <div class="rzsvg"><svg viewBox={`-1 -1 ${h.W + 2} ${h.D + 2.6}`} role="group" aria-label={`Rzut domu ${d.nazwa} z pomieszczeniami`}>
+    {h.p.map((q, i) => <g class={`pok z-${q.z}`} data-p={i}>{q.r.map(([a, b, c, e]) => <rect x={a} y={b} width={c - a} height={e - b} />)}</g>)}
+    {h.s.map(p => <polygon class="sc" points={p.map(q => q.join(',')).join(' ')} />)}
+    {h.o.map(([f, v, a, b, k]) => <line class={`ot o-${k}`} x1={f === 'y' ? a : v} x2={f === 'y' ? b : v} y1={f === 'y' ? v : a} y2={f === 'y' ? v : b} />)}
+    {h.p.map((q, i) => { const [x, y] = pl(q.r); return <text x={x} y={y + .22} data-p={i}>{q.nr.replace(/^[01]\./, '')}</text>; })}
+    <path class="we" d={`M${h.w[0]} ${h.w[1] + .35}l-.32 .6h.64z`} /><text class="ops" x={h.w[0]} y={h.w[1] + 1.4}>wejście</text>
+    <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama garażowa</text>
+  </svg></div>
+  <div class="rzlista"><p class="rzinfo" aria-live="polite"><b>{d.nazwa}</b><span>Wskażcie pomieszczenie na rzucie lub na liście.</span></p>
+  <ul>{h.p.map((q, i) => <li><button data-p={i} aria-pressed="false" data-st={ST[q.z]}><i class={`z-${q.z}`}></i><span>{q.nr.replace(/^[01]\./, '')}. {q.n}</span><b>{q.m2} m²</b></button></li>)}<li class="suma"><span>Razem pomieszczenia</span><b>{suma} m²</b></li></ul>
+  <p class="uwaga">{uz.map(z => <span class="leg"><i class={`z-${z}`}></i>{ST[z]}</span>)}</p></div>
+</div>
+<p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta. Układ ścian odtworzono z rzutów, więc położenie ścianek działowych jest przybliżone.</p>

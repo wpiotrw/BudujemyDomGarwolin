@@ -13,6 +13,10 @@
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "astro": "^7.5.3",
     "node-html-parser": "^9.0.22",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1"
   }
 }

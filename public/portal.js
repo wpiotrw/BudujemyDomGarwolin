@@ -16,9 +16,12 @@
     if (b.dataset.szukaj !== undefined) { $('#szukaj').showModal(); $('#q').focus(); wczytaj(); }
     if (b.classList.contains('zoom')) { lupa = $$('.zoom').filter(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden'); pokazLupe(lupa.indexOf(b)); $('#lupa').showModal(); }
     if (b.dataset.lp) pokazLupe(ktory + +b.dataset.lp);
-    if (b.closest('.seg')) { $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-scena] figure').forEach(f => f.classList.toggle('on', f.dataset.w === b.dataset.w)); }
+    if (b.closest('.seg')) { $$('button', b.closest('.seg')).forEach(x => x.setAttribute('aria-pressed', x === b)); const w = $('[data-war][aria-pressed=true]').dataset.war + $('[data-uj][aria-pressed=true]').dataset.uj; $$('[data-scena] figure').forEach(f => f.classList.toggle('on', f.dataset.w === w)); }
+    if (b.closest('[data-rzut]') && b.dataset.p) wskaz(b.closest('[data-rzut]'), b.dataset.p, true);
     if (b.closest('.vt')) { const p = b.closest('.hpanel'); plynnie(() => { $$('.vt button', p).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.vpanel', p).forEach(v => v.hidden = v.dataset.vp !== b.dataset.v); }); }
   });
+  const wskaz = (z, p, stale) => { $$('.pok,.rzsvg text[data-p],.rzlista button', z).forEach(x => { x.classList.toggle('tu', x.dataset.p === p); if (stale && x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x.dataset.p === p); }); if (stale) z.dataset.wyb = p; const b = $(`.rzlista button[data-p="${p}"]`, z); if (b) { const i = $('.rzinfo', z); $('b', i).textContent = $('span', b).textContent + ' – ' + $('b', b).textContent; $('span', i).textContent = b.dataset.st; } };
+  $$('[data-rzut]').forEach(z => { z.addEventListener('click', e => { const g = e.target.closest('.pok'); if (g) wskaz(z, g.dataset.p, true); }); z.addEventListener('pointerover', e => { const g = e.target.closest('.pok,.rzlista button'); if (g && e.pointerType === 'mouse') wskaz(z, g.dataset.p); }); z.addEventListener('pointerleave', () => z.dataset.wyb && wskaz(z, z.dataset.wyb)); });
   document.addEventListener('keydown', e => { if ($('#lupa').open && /Arrow(Left|Right)/.test(e.key)) pokazLupe(ktory + (e.key === 'ArrowRight' ? 1 : -1)); if (e.key === '/' && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); $('[data-szukaj]').click(); } });
   const bez = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

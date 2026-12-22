@@ -220,24 +220,57 @@ if hk not in('sg1','vizja'): wl(HX(dw['b']+.35),DY);
 if hk=='flix': wl(HX(dw['a']-.35),DY); wl(HX(3.3),Y0)
 if hk in('sg1','vizja'): light((DX,DY-.5,2.7),30)
 wl(HX(g0-.3),HY(gy)); wl(HX(g1+.3),HY(gy))
+# ---------- uklad B i D: dom frontem na wschod (ENE); przeksztalcenie z ukladu A
+BD=var in('B','D'); FO=7.05 if hk=='abakon' else 7.5
+def TT(x,y): return (x,y) if not BD else ((FO+y-6,2+x) if var=='B' else (PW-FO+6-y,10+HW-x))
+from mathutils import Matrix
+MT=Matrix.Identity(4) if not BD else (Matrix(((0,1,0,FO-6),(1,0,0,2),(0,0,1,0),(0,0,0,1))) if var=='B' else Matrix(((0,-1,0,PW-FO+6),(-1,0,0,10+HW),(0,0,1,0),(0,0,0,1))))
+HOUSE=[]; seen=set()
+def tag(house):
+    global seen
+    now=set(bpy.data.objects)
+    if house: HOUSE.extend(now-seen)
+    seen=now
+tag(True); CORE=list(HOUSE)
 # ---------- teren
 def poly(x0,x1,y0,y1,z,m): return mesh('g',[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[(0,1,2,3)],m)
-poly(-90,120,-80,130,-.03,'field'); poly(0,PW,0,PD,0,'lawn')
+poly(-400,430,-300,450,-.03,'field'); poly(0,PW,0,PD,0,'lawn')
 poly(-90,120,-8,-2.5,-.015,'gravel')
 GY=HY(gy); DRX0,DRX1=HX(g1)-.5,HX(g0)+.5; WX0,WX1=DX-.75,DX+.75
-box(DRX0,DRX1,-2.5,GY,-.05,.025,'pave'); box(WX0,WX1,-2.5,DY-1.3,-.05,.025,'path')
-cr=WX0-DRX1>2.2
-if cr: box(DRX1,WX0,3.1,4.3,-.05,.022,'path')
-def kerb(x0,x1,y0,y1): box(x0,x1,y0,y1,-.05,.05,'conc')
-kerb(DRX0-.08,DRX0,-2.5,GY); kerb(DRX1,DRX1+.08,-2.5,3.1 if cr else GY); kerb(WX1,WX1+.08,-2.5,DY-1.3); kerb(WX0-.08,WX0,-2.5,3.1 if cr else DY-1.3)
-if cr: kerb(DRX1,DRX1+.08,4.3,GY); kerb(WX0-.08,WX0,4.3,DY-1.3)
+if not BD:
+    box(DRX0,DRX1,-2.5,GY,-.05,.025,'pave'); box(WX0,WX1,-2.5,DY-1.3,-.05,.025,'path')
+    cr=WX0-DRX1>2.2
+    if cr: box(DRX1,WX0,3.1,4.3,-.05,.022,'path')
+    def kerb(x0,x1,y0,y1): box(x0,x1,y0,y1,-.05,.05,'conc')
+    kerb(DRX0-.08,DRX0,-2.5,GY); kerb(DRX1,DRX1+.08,-2.5,3.1 if cr else GY); kerb(WX1,WX1+.08,-2.5,DY-1.3); kerb(WX0-.08,WX0,-2.5,3.1 if cr else DY-1.3)
+    if cr: kerb(DRX1,DRX1+.08,4.3,GY); kerb(WX0-.08,WX0,4.3,DY-1.3)
+else:
+    DBX,DBY=TT(DX,DY); q0,q1=sorted((TT(HX(g0),0)[1],TT(HX(g1),0)[1])); XG=TT(0,GY)[0]
+    def flat(x0,x1,y0,y1,m,z=.025): box(x0,x1,y0,y1,-.05,z,m)
+    if var=='B':
+        E=FO-1.25; Dx0,Dx1=1.35,E; YE=q1+.4
+        flat(Dx0,E,-2.5,YE,'pave'); flat(E,XG,q0-.4,YE,'pave',.024)
+        flat(E-1.4,E,YE,DBY+.75,'path',.022); flat(E,DBX-1.3,DBY-.75,DBY+.75,'path',.021)
+        flat(E+.6,E+2.0,-2.5,3.0,'path',.022); flat(E,E+.6,1.6,3.0,'path',.022)
+        GT=(1.7,E-.35); WK=(E+.65,E+1.95)
+        for q in((Dx0-.08,Dx0,-2.5,YE),(Dx0,E-1.4,YE,YE+.08),(E-1.48,E-1.4,YE,DBY+.75),(E,E+.08,3.0,q0-.4)): box(*q,-.05,.05,'conc')
+    else:
+        E=PW-FO+1.2; Dx0,Dx1=E,PW-1.35; YE=q1+.4
+        flat(E,Dx1,-2.5,YE,'pave'); flat(XG,E,q0-.4,YE,'pave',.024)
+        flat(DBX+1.3,E,DBY-.75,DBY+.75,'path',.021)
+        flat(E-2.0,E-.6,-2.5,3.0,'path',.022); flat(E-.6,E,1.6,3.0,'path',.022)
+        GT=(E+.35,PW-1.7); WK=(E-1.95,E-.65)
+        for q in((Dx1,Dx1+.08,-2.5,YE),(E,Dx1,YE,YE+.08),(E-.08,E,3.0,DBY-.75)): box(*q,-.05,.05,'conc')
+tag(False)
 TER=[]
 for k_ in('rear_terrace','side_terrace'):
-    x0,y0,x1,y1=h[k_]; q=(*sorted((HX(x0),HX(x1))),*sorted((HY(y0),HY(y1)))); TER.append(q); box(*q,-.02,.22 if k_[0]=='r' else .219,'deck')
+    x0,y0,x1,y1=h[k_]; q=(*sorted((HX(x0),HX(x1))),*sorted((HY(y0),HY(y1)))); TER.append(q); box(*q,-.02,.22 if k_[0]=='r' else .219,'deck') if not BD or (k_[0]=='s')==(var=='B') else None
 RTr,STr=TER
-if hk in('flix','vizja','abakon'): # naroznik L
+if hk=='sg1' and var=='B': box(*sorted((HX(0),HX(5.5))),*sorted((HY(0),HY(2.0))),-.02,.218,'deck')
+if hk in('flix','vizja','abakon') and not BD: # naroznik L
     q=(X1,STr[1],min(STr[3],RTr[2]) if hk!='abakon' else STr[3],RTr[3])
     if hk!='abakon': box(q[0],q[1],q[2],q[3],-.02,.218,'deck')
+tag(True)
 # ---------- rosliny
 rl=lambda a,b:random.uniform(a,b)
 def foliage(n,shape,cnt,size,mat):
@@ -280,6 +313,10 @@ y=2.2
 while y<PD-.6: thuja(.75,y,rl(1.9,2.3)); thuja(PW-.75,y,rl(1.9,2.3)); y+=.95
 x=1.6
 while x<PW-1: thuja(x,PD-.75,rl(1.9,2.3)); x+=.95
+if var=='D':
+    x=1.7
+    while x<WK[0]-1.6: thuja(x,.85,rl(1.6,1.8)); x+=.95
+tag(False)
 def bed(x0,x1,y0,y1,kinds,step=.75,d=(.55,.85)):
     box(x0,x1,y0,y1,-.03,.035,'bark'); 
     for q in((x0-.05,x1+.05,y0-.05,y0),(x0-.05,x1+.05,y1,y1+.05),(x0-.05,x0,y0,y1),(x1,x1+.05,y0,y1)): box(*q,-.03,.06,'conc')
@@ -300,10 +337,14 @@ for face,val,out,lo,hi in EDGES:
     else:
         bl=[(t[0]-.1,t[1]+.1) for t in TER if t[2]<y+1.2 and t[3]>y+.1]+[tuple(sorted((HX(o['a']-.2),HX(o['b']+.2)))) for o in h['openings'] if o['kind']=='hs' and o['face']=='y' and abs(o['val']-val)<.01]
         for u,v in cut(xa+.2,xb-.2,bl): bed(u,v,y+.22,y+1.0,'gglwp')
-bed(WX1+.4,PW-6.2,.55,1.5,'gylpvw')
-if cr: bed(DRX1+.3,WX0-.3,.55,1.4,'gylgvw')
-if DRX0>3.2: bed(1.4,DRX0-.5,1.0,2.0,'glyw')
-bed(RTr[0],RTr[1],RTr[3]+.15,RTr[3]+1.0,'gylpvw')
+tag(True)
+if not BD:
+    bed(WX1+.4,PW-6.2,.55,1.5,'gylpvw')
+    if cr: bed(DRX1+.3,WX0-.3,.55,1.4,'gylgvw')
+    if DRX0>3.2: bed(1.4,DRX0-.5,1.0,2.0,'glyw')
+    bed(RTr[0],RTr[1],RTr[3]+.15,RTr[3]+1.0,'gylpvw')
+elif var=='B': bed(WK[1]+1.6,PW-6.2,.55,1.5,'gylpvw'); bed(FO+HD-gy+.6 if hk!='abakon' else FO+.6,min(FO+HD-.5,PW-5),6-1.0,6-.25,'gglwp')
+else: bed(1.6,WK[0]-1.7,1.6,2.5,'gylpvw'); bed(max(PW-FO-HD+.6,5),PW-FO-.6 if hk!='abakon' else 16,6-1.0,6-.25,'gglwp')
 # drzewa
 def lib(m,n):
     with bpy.data.libraries.load(f'/home/claude/r3d/mod/{m}/{m}.blend') as (a,b): b.objects=n
@@ -326,23 +367,37 @@ def tree(k,x,y,s,h=1.5):
         q=Vector((c.x*math.cos(a)-c.y*math.sin(a),c.x*math.sin(a)+c.y*math.cos(a),c.z))*s; cyl((x,y,z-.9*s),(x+q.x,y+q.y,z+q.z),.022*s,trunkm,6)
     box(x-.45,x+.45,y-.45,y+.45,-.03,.03,'bark')
 free=X1+3.6
+if BD: WX0,DRX1,WX1=0,0,PW
 TR=[('g',26.6,4.4,1.05),('p',max(free+2.2,26.2),min(Y1+4.5,24),1.1),('r',23.6,28.0,.95),('g',27.2,29.8,1.15),('g2',2.4,25.6 if hk!='abakon' else 28.2,.85)]
 if WX0-DRX1>3: TR.append(('g2',(DRX1+WX0)/2,1.95,.48))
 if PW-WX1>12: TR.append(('p',WX1+2.6,2.9,.45))
+ab=hk=='abakon'
+if var=='B': TR=[('g',26.8,4.2,1.0),('r',23.8,28.0,.95),('g',27.2,29.8,1.1),('g2',3.4,27.5,.9)]+([('p',3.6,20.5,.95)] if ab else [('p',26.6,15.5,1.1)])
+if var=='D': TR=[('g',27.0,30.2,1.1),('r',22.4,28.4,.95),('g2',3.0,26.5,.9)]+([('p',19.6,2.9,.5)] if ab else [('p',4.0,14.5,1.05),('g',4.2,5.0,.95)])
 for k,x,y,s in TR: tree(k,x,y,s)
+tag(False)
 if view=='ulica':
     for i_ in range(150):
         a=rl(-1.5,1.5); R_=rl(75,125); inst(CR[random.choice(('g','g','g2'))][0],(15+R_*math.sin(a),10+R_*math.cos(a),rl(1.5,3)),rl(2.2,4.4))
 # meble
 fs=lib('outdoor_table_chair_set_01',['outdoor_table_chair_set_01_chair_01','outdoor_table_chair_set_01_chair_02'])
-tx,ty=(STr[0]+STr[1])/2,(STr[2]+STr[3])/2
-box(tx-.5,tx+.5,ty-1.1,ty+1.1,.90,.95,'wood',.01)
-for a in(-.42,.42):
-    for b in(-1,1): box(tx+a-.03,tx+a+.03,ty+b-.03,ty+b+.03,.22,.9,'dark')
-for yy in(-.7,0,.7):
-    inst(fs[0].data,(tx-.85,ty+yy,.22),1,math.pi/2); inst(fs[0].data,(tx+.85,ty+yy,.22),1,-math.pi/2)
-mx_=(RTr[0]+RTr[1])/2; yb=RTr[3]
-box(mx_-1.1,mx_+1.1,yb-1.0,yb-.2,.22,.62,'white',.05); box(mx_-1.1,mx_+1.1,yb-.4,yb-.2,.6,.95,'white',.05); box(mx_-.6,mx_+.6,yb-2.0,yb-1.5,.22,.55,'wood',.02)
+if var!="D":
+    tx,ty=(STr[0]+STr[1])/2,(STr[2]+STr[3])/2
+    box(tx-.5,tx+.5,ty-1.1,ty+1.1,.90,.95,'wood',.01)
+    for a in(-.42,.42):
+        for b in(-1,1): box(tx+a-.03,tx+a+.03,ty+b-.03,ty+b+.03,.22,.9,'dark')
+    for yy in(-.7,0,.7):
+        inst(fs[0].data,(tx-.85,ty+yy,.22),1,math.pi/2); inst(fs[0].data,(tx+.85,ty+yy,.22),1,-math.pi/2)
+else:
+    tx,ty=(RTr[0]+RTr[1])/2,min(RTr[3]-1.6,(RTr[2]+RTr[3])/2+.6)
+    box(tx-1.1,tx+1.1,ty-.5,ty+.5,.90,.95,'wood',.01)
+    for a in(-1,1):
+        for b in(-.42,.42): box(tx+a-.03,tx+a+.03,ty+b-.03,ty+b+.03,.22,.9,'dark')
+    for xx in(-.7,0,.7): inst(fs[0].data,(tx+xx,ty-.85,.22),1,math.pi); inst(fs[0].data,(tx+xx,ty+.85,.22),1,0)
+if not BD:
+    mx_=(RTr[0]+RTr[1])/2; yb=RTr[3]
+    box(mx_-1.1,mx_+1.1,yb-1.0,yb-.2,.22,.62,'white',.05); box(mx_-1.1,mx_+1.1,yb-.4,yb-.2,.6,.95,'white',.05); box(mx_-.6,mx_+.6,yb-2.0,yb-1.5,.22,.55,'wood',.02)
+tag(True)
 # ogrod: szklarnia, warzywnik, drewutnia
 def ghouse(x0,x1,y0,y1):
     xm=(y0+y1)/2; h,rh=1.9,2.6
@@ -366,12 +421,18 @@ mesh('wr',[(wx-.25,wy-.3,1.93),(wx+2.65,wy-.3,1.93),(wx+2.65,wy+1.45,2.2),(wx-.2
 logm=new('log',(.42,.25,.12),.85)
 for r in range(11):
     for k in range(15): cyl((wx+.15+k*.15+(r%2)*.07,wy+.1,.12+r*.14),(wx+.15+k*.15+(r%2)*.07,wy+1.05,.12+r*.14),rl(.06,.074),logm,8)
+tag(False)
 # pompa ciepla przy bocznej scianie, przylacza przy bramie
 hx,hy=HX(h['hp'][0]),HY(h['hp'][1])
 if hk=='sg1': box(hx-.55,hx+.55,hy-.2,hy+.2,.12,1.1,'white',.03); box(hx-.6,hx+.6,hy-.25,hy+.25,0,.12,'conc'); cyl((hx,hy+.215,.6),(hx,hy+.2,.6),.38,'dark',24)
 else: box(hx-.2,hx+.2,hy-.55,hy+.55,.12,1.1,'white',.03); box(hx-.25,hx+.25,hy-.6,hy+.6,0,.12,'conc'); cyl((hx-.215,hy,.6),(hx-.2,hy,.6),.38,'dark',24)
-box(1.9,2.4,.05,.3,0,1.15,'white',.01); box(1.2,1.7,.05,.3,0,.95,'white',.01)
-cyl((2.6,2.6,0),(2.6,2.6,.04),.32,'lid',24); cyl((WX1+1.6,2.4,0),(WX1+1.6,2.4,.04),.32,'conc',24)
+tag(True)
+if not BD:
+    box(1.9,2.4,.05,.3,0,1.15,'white',.01); box(1.2,1.7,.05,.3,0,.95,'white',.01)
+    cyl((2.6,2.6,0),(2.6,2.6,.04),.32,'lid',24); cyl((WX1+1.6,2.4,0),(WX1+1.6,2.4,.04),.32,'conc',24)
+else:
+    zx=WK[1]+.7 if var=='B' else WK[0]-1.9
+    box(zx,zx+.5,.05,.3,0,1.15,'white',.01); box(zx+.65,zx+1.15,.05,.3,0,.95,'white',.01); cyl((zx+.4,2.9,0),(zx+.4,2.9,.04),.32,'lid',24); cyl((zx+(2 if var=='B' else -2),3.0,0),(zx+(2 if var=='B' else -2),3.0,.04),.32,'conc',24)
 # ---------- ogrodzenie
 def slat(x0,x1,y,h=1.45,z=.12):
     n=9
@@ -381,10 +442,16 @@ def slat(x0,x1,y,h=1.45,z=.12):
 def pil(x,lit=1):
     box(x-.21,x+.21,-.21,.21,0,1.6,'post',.008); box(x-.26,x+.26,-.26,.26,1.6,1.68,'cap',.01)
     if lit: box(x-.06,x+.06,-.27,-.21,1.18,1.36,'dark'); box(x-.05,x+.05,-.265,-.215,1.15,1.18,'lamp'); light((x,-.36,1.1),7)
-G0,G1,F0,F1=DRX0-.1,DRX1+.1,WX0+.02,WX1-.02
-if F0-G1<1.2: m_=(F0+G1)/2; pl=[G0-.21,m_,F1+.21]; op=[(G0,m_-.21),(m_+.21,F1)]
-else: pl=[G0-.21,G1+.21,F0-.21,F1+.21]; op=[(G0,G1),(F0,F1)]
-last=pl[-1]; k_=max(1,round((PW-last)/5.2)); allp=[0]+pl+[last+(PW-last)*i/k_ for i in range(1,k_+1)]
+if not BD:
+    G0,G1,F0,F1=DRX0-.1,DRX1+.1,WX0+.02,WX1-.02
+    if F0-G1<1.2: m_=(F0+G1)/2; pl=[G0-.21,m_,F1+.21]; op=[(G0,m_-.21),(m_+.21,F1)]
+    else: pl=[G0-.21,G1+.21,F0-.21,F1+.21]; op=[(G0,G1),(F0,F1)]
+    last=pl[-1]; k_=max(1,round((PW-last)/5.2)); allp=[0]+pl+[last+(PW-last)*i/k_ for i in range(1,k_+1)]
+else:
+    op=sorted([GT,WK]); pl=[op[0][0]-.21,(op[0][1]+op[1][0])/2,op[1][1]+.21]; op=[(op[0][0],pl[1]-.21),(pl[1]+.21,op[1][1])]
+    fa=max(1,round(pl[0]/5.2)); fb=max(1,round((PW-pl[2])/5.2)); allp=([pl[0]*i/fa for i in range(fa)] if pl[0]>2.2 else [])+pl+([pl[2]+(PW-pl[2])*i/fb for i in range(1,fb+1)] if PW-pl[2]>2.2 else [])
+    if pl[0]<=2.2: slat(0,pl[0]-.21,0)
+    if PW-pl[2]<=2.2: slat(pl[2]+.21,PW,0)
 for x in allp: pil(x)
 for a,b in zip(allp,allp[1:]):
     a+=.21;b-=.21
@@ -396,27 +463,35 @@ def side(p,q):
     for i in range(n+1): c=p+d*i; box(c.x-.03,c.x+.03,c.y-.03,c.y+.03,0,1.55,'dark')
     for i in range(8): z=.15+i*.19; cyl((p.x,p.y,z),(q.x,q.y,z),.011,'dark',5)
 side((0,.2,0),(0,PD,0)); side((PW,.2,0),(PW,PD,0)); side((0,PD,0),(PW,PD,0))
-for x,y in((WX0-.3,2.2),(WX1+.3,2.2),(WX0-.3,DY-2),(WX1+.3,DY-2),(STr[1]+.3,STr[2]+.2),(STr[1]+.3,STr[3]-.2),(RTr[0]-.3,RTr[3]-.2),(13.0,29.6),(5,29.7),(26,22.6)):
+BOL=((WX0-.3,2.2),(WX1+.3,2.2),(WX0-.3,DY-2),(WX1+.3,DY-2),(STr[1]+.3,STr[2]+.2),(STr[1]+.3,STr[3]-.2),(RTr[0]-.3,RTr[3]-.2),(13.0,29.6),(5,29.7),(26,22.6)) if not BD else ((WK[0]-.3 if var=='D' else WK[1]+.3,2.2),(E-1.7 if var=='B' else E-.35,DBY-1.2),(E-1.7 if var=='B' else E-.35,DBY+1.2),(E+.3 if var=='B' else E-.35,4.6),TT(STr[1]+.3,STr[2]+.2) if var=='B' else TT(RTr[0]-.3,RTr[3]-.2),(13.0,29.6),(5,29.7),(26,22.6) if var=='B' else (6,24))
+for x,y in BOL:
     cyl((x,y,0),(x,y,.5),.035,'dark'); cyl((x,y,.42),(x,y,.48),.05,'lamp'); light((x,y,.55),6)
+tag(False)
+if BD:
+    bpy.context.view_layer.update()
+    for o in HOUSE:
+        if o.parent is None: o.matrix_world=MT@o.matrix_world
+if view=='glb': exec(open('/home/claude/r3d/glb.py').read()); sys.exit()
 # ---------- swiatlo: 21 czerwca wieczor (azymut ok. 300, X wskazuje WSW=240, Y wskazuje SSE=150)
-az,el={('A','lot'):(300,17),('A','ulica'):(292,20),('A','ogrod'):(228,48),('C','lot'):(118,42)}[(var,view)]
+az,el={('A','lot'):(300,17),('A','ulica'):(292,20),('A','ogrod'):(228,48),('C','lot'):(118,42),('C','ulica'):(122,38),('C','ogrod'):(282,32),('B','lot'):(300,17),('B','ulica'):(78,27),('B','ogrod'):(228,48),('D','lot'):(118,42),('D','ulica'):(112,32),('D','ogrod'):(236,46)}[(var,view)]
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N=w.node_tree.nodes; bg=N['Background']; sk=N.new('ShaderNodeTexSky')
-yaw=math.radians(az-150 if var=='A' else 330-az)   # kat od osi Y w strone X
+yaw=math.radians({'A':az-150,'B':az-150,'C':330-az,'D':az-330}[var])   # kat od osi Y w strone X
 types=[e.identifier for e in sk.bl_rna.properties['sky_type'].enum_items]; sk.sky_type='MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in types else types[-1]
 sk.sun_disc=False; sk.sun_elevation=math.radians(el); sk.sun_rotation=yaw
-w.node_tree.links.new(sk.outputs[0],bg.inputs[0]); bg.inputs[1].default_value={'lot':.13 if var=='A' else .2,'ogrod':.22,'ulica':.16}[view]; warm=el<25
+w.node_tree.links.new(sk.outputs[0],bg.inputs[0]); bg.inputs[1].default_value={'lot':.13 if var in 'AB' else .2,'ogrod':.22,'ulica':.16}[view]; warm=el<25
 s=bpy.data.lights.new('sun','SUN'); s.energy=4.2 if warm else 4.4; s.angle=math.radians(1.2); s.color=(1,.76,.53) if warm else (1,.94,.86); so=bpy.data.objects.new('sun',s); root.objects.link(so)
 d=Vector((math.sin(yaw)*math.cos(math.radians(el)),math.cos(yaw)*math.cos(math.radians(el)),math.sin(math.radians(el)))); so.rotation_euler=d.to_track_quat('Z','Y').to_euler()
 # ---------- kamera
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); root.objects.link(co); sc.camera=co
 eye,tgt,cam.lens={'lot':((15.25,-33,38),(15.25,14.2,0),49),'ogrod':((33.5,41,20),(X1-6.5,17.5 if hk!='abakon' else 19,0),35),'ulica':((25.5,-12.5,4.6),((X0+X1)/2+.8,9.5,1.9),32)}[view]
+if BD: eye,tgt,cam.lens={'Blot':((15.25,-33,38),(15.25,14.2,0),49),'Dlot':((15.25,-33,38),(15.25,14.2,0),49),'Bogrod':((34.5,41,20),(14.5,16.5,0),35),'Dogrod':((-4.5,41,20),(16,16.5,0),35),'Bulica':((-7.5,-12.5,7.0),(11.5,11.5,.8),32),'Dulica':((38,-12.5,7.0),(19,11.5,.8),32)}[var+view]
 eye,tgt=Vector(eye),Vector(tgt); co.location=eye; co.rotation_euler=(eye-tgt).to_track_quat('Z','Y').to_euler(); cam.clip_end=500
-sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=min(SPP,30); cy.use_adaptive_sampling=True; cy.adaptive_threshold=.05; cy.use_denoising=True; cy.max_bounces=5; cy.transparent_max_bounces=12; cy.sample_clamp_indirect=4; cy.use_light_tree=True
-sc.render.resolution_x,sc.render.resolution_y=W,H; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure={'lot':.72 if var=='A' else .15,'ogrod':.25,'ulica':.62}[view]
+sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=min(SPP,30); cy.use_adaptive_sampling=True; cy.adaptive_threshold=.08; cy.use_denoising=True; cy.max_bounces=5; cy.transparent_max_bounces=12; cy.sample_clamp_indirect=4; cy.use_light_tree=True
+sc.render.resolution_x,sc.render.resolution_y=W,H; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure={'lot':.72 if var in 'AB' else .15,'ogrod':.25,'ulica':.62}[view]
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=OUT
 from bpy_extras.object_utils import world_to_camera_view as wc
 bpy.context.view_layer.update()
-pts=dict(fl=(0,0,0),fr=(PW,0,0),bl=(0,PD,0),br=(PW,PD,0),garage=((DRX0+DRX1)/2,GY,2.7),door=(DX,DY,2.7),taras=(tx,ty,1.0),szkl=(14.2,31.8,2.0),warz=(8.4,31.6,.5),drew=(3.2,31.6,2.2),pompa=(hx,hy,1.1),dach=((X0+X1)/2,(Y0+Y1)/2-1,6))
+pts=dict(fl=(0,0,0),fr=(PW,0,0),bl=(0,PD,0),br=(PW,PD,0),garage=(*TT((HX(g0)+HX(g1))/2,GY),2.7),door=(*TT(DX,DY),2.7),taras=(*TT(tx,ty),1.0),szkl=(14.2,31.8,2.0),warz=(8.4,31.6,.5),drew=(3.2,31.6,2.2),pompa=(*TT(hx,hy),1.1),dach=(*TT((X0+X1)/2,(Y0+Y1)/2-1),6))
 json.dump({k:(wc(sc,co,Vector(p)).x*W,(1-wc(sc,co,Vector(p)).y)*H) for k,p in pts.items()},open(OUT+'.json','w'))
 bpy.ops.render.render(write_still=True)
 if var=='C':
