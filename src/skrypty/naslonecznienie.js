@@ -72,3 +72,21 @@ export function ocen(H, f, l, opcje = {}, role = {}, krok = KROK) {
   const T = { r: godz(D.r, D.r.ta, 0, 24, .5), l: godz(D.l, D.l.ta, 0, 24, .5), z: godz(D.z, D.z.ta, 0, 24, .5), wiecz: godz(D.l, D.l.ta, 15, 24, .5) }, qt = o1(.6 * o1(T.r / 5) + .4 * o1(T.wiecz / 3)); su += qt * WAGA.taras; wa += WAGA.taras;
   return { pokoje, taras: { G: T, q: qt }, suma: Math.round(100 * su / wa) };
 }
+export const STRONY = [['N', 330, 'północy'], ['E', 60, 'wschodu'], ['S', 150, 'południa'], ['W', 240, 'zachodu']]; // ściany równoległe do granic działek
+// środek domu w układzie działki: X wzdłuż ulicy, Y w głąb (0 = granica od ulicy); działka 30,5 × 36 m
+export function miejsce(H, baza, f, l) {
+  const PW = 30.5, PD = 36, bz = baza < 'C', ax = bz ? 240 : 60, ay = bz ? 150 : 330, q = USTAWIENIA[baza], bok = baza === 'B' || baza === 'D', fo = H.D > 15 ? 7.05 : 7.5;
+  let x = bok ? (baza === 'B' ? fo + H.D / 2 : PW - fo - H.D / 2) : 4 + H.W / 2, y = 6 + (bok ? H.W : H.D) / 2; const nr = [];
+  for (const [, p] of H.s) for (const [px, py] of p) { const dx = px - H.W / 2, dy = py - H.D / 2, ex = (l ? f + 90 : f - 90) * R, ey = f * R, e = dx * Math.sin(ex) + dy * Math.sin(ey), n = dx * Math.cos(ex) + dy * Math.cos(ey); nr.push([e * Math.sin(ax * R) + n * Math.cos(ax * R), e * Math.sin(ay * R) + n * Math.cos(ay * R)]); }
+  const a = Math.min(...nr.map(p => p[0])), b = Math.max(...nr.map(p => p[0])), c = Math.min(...nr.map(p => p[1])), d = Math.max(...nr.map(p => p[1]));
+  if (q.f !== f || q.l !== l) { x = b - a > PW - 8 ? PW / 2 - (a + b) / 2 : Math.min(PW - 4 - b, Math.max(4 - a, x)); y = d - c > PD - 10 ? PD / 2 - (c + d) / 2 : Math.max(6 - c, Math.min(y, PD - 4 - d)); }
+  return { x, y, bok: Math.min(x + a, PW - x - b), tyl: PD - y - d, ulica: y + c };
+}
+// plamy światła na podłodze (układ rzutu): lista czworokątów dla oświetlonych części okna
+export function plamy(g, o, s, el) {
+  const [nx, ny] = normalna(o), c = s[0] * nx + s[1] * ny, w = []; if (el < 3 || c < .0872) return w; const [f, v, a, b, z, h] = o, kx = -s[0] / s[2], ky = -s[1] / s[2];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const q0 = a + (b - a) * i / 6, q1 = a + (b - a) * (i + 1) / 6, z0 = z + h * j / 4, z1 = z + h * (j + 1) / 4, q = (q0 + q1) / 2, m = (z0 + z1) / 2; if (zasloniete(g, (f === 'y' ? q : v) + nx * .02, (f === 'y' ? v : q) + ny * .02, m, s)) continue; w.push([[q0, z0], [q1, z0], [q1, z1], [q0, z1]].map(([t, u]) => [(f === 'y' ? t : v) + kx * u, (f === 'y' ? v : t) + ky * u])); }
+  return w;
+}
+// lepsza z dwóch wersji projektu (zwykła lub odbita) dla podanej strony wejścia
+export function strona(H, f, opcje, role) { const a = ocen(H, f, false, opcje, role), b = ocen(H, f, true, opcje, role); const sa = o => o.pokoje.filter(q => q.ro === 'salon').reduce((x, q) => x + q.G.r, 0); return b.suma > a.suma || (b.suma === a.suma && sa(b) > sa(a)) ? { ...b, l: true } : { ...a, l: false }; }

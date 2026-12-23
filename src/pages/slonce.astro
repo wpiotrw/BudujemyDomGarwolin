@@ -30,7 +30,9 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
       </div>
     </div>
     <div class="syprawa">
-      <h2>Ustawienie domu</h2>
+      <h2>Wejście do domu od</h2>
+      <div class="seg2 systr">{[['N', 'północy'], ['E', 'wschodu'], ['S', 'południa'], ['W', 'zachodu']].map(([k, n]) => <button type="button" data-st={k} aria-pressed="false">{n}</button>)}</div>
+      <h2 class="dal">Ustawienia z raportu</h2>
       <div class="o3war syust">{[['A', '2221', 'front od ul. Brzozowej'], ['B', '2221', 'front na wschód'], ['C', '2224', 'front od ul. Świerkowej'], ['D', '2224', 'front na wschód']].map(([u, n, o]) => <button type="button" data-u={u} aria-pressed="false"><b>{u} · działka {n}</b><span>{o}</span></button>)}</div>
       <div class="syobr"><label for="sy-f">Własny obrót: <output data-front></output></label>
         <div class="syhist" data-hist aria-hidden="true"></div>
@@ -41,9 +43,11 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
       <p class="uwaga">Ocena dotyczy tylko słońca. Nie obejmuje podjazdu, prywatności ogrodu, mediów ani zgodności z planem miejscowym.</p>
     </div>
   </div>
+  <section class="sysek"><h2>Ten sam dom, cztery strony wejścia</h2><p class="uwaga">Północ jest u góry każdego rzutu. Żółte plamy to słońce na podłodze o wybranej godzinie, a pomarańczowe okna są oświetlone. Dla każdej strony pokazujemy lepszą wersję projektu: zwykłą albo odbitą. Kliknijcie rzut, żeby otworzyć go w widoku 3D.</p><div class="sy4" data-cztery></div>
+    <p class="uwaga">Ściany domu są równoległe do granic działki, więc „północ” to dokładnie północny północny zachód (330°), a kolejne strony są co 90°. To porównanie słońca, a nie propozycja ustawienia: wejście od strony przeciwnej do ulicy wymaga dłuższego podjazdu.</p></section>
   <section class="sysek"><h2>Kiedy słońce jest w którym pomieszczeniu</h2><p class="uwaga" data-opis-osi></p><div class="syos" data-os></div></section>
   <section class="sysek"><h2>Czy pomieszczenia są dobrze ustawione</h2><div class="sykar" data-karty></div></section>
-  <section class="sysek"><h2>Porównanie czterech ustawień</h2><div class="tw"><table class="num sytab" data-tab></table></div>
+  <section class="sysek"><h2>Porównanie ustawień z raportu</h2><div class="tw"><table class="num sytab" data-tab></table></div>
     <p class="uwaga">Godziny z 21 marca (tak samo 23 września) / 21 czerwca / 21 grudnia. Sypialnie i pokoje: średnia.</p></section>
   <section class="sysek"><h2>Jak to liczymy</h2>
     <p>Położenie słońca wyliczamy dla Garwolina co 10 minut. Z 24 punktów na każdym oknie prowadzimy linię do słońca i sprawdzamy, czy zasłania ją dach z okapem albo ściana domu. Pomieszczenie ma słońce, gdy oświetlona jest co najmniej jedna czwarta któregoś z jego okien, a taras – gdy oświetlona jest co najmniej jego połowa.</p>

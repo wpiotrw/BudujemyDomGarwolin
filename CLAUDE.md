@@ -21,6 +21,7 @@
 ## Symulator słońca (/slonce/)
 - Obliczenia: `src/skrypty/naslonecznienie.js`; dane domów: `src/data/slonce-domy.json`; widok 3D: `symulator3d.js`; sterowanie: `symulator.js`.
 - Po zmianie: `node tools/test_slonce.mjs` (musi dać „ZGODNE Z RAPORTEM”) i `python3 tools/test_symulator.py dist KATALOG`.
+- Cztery strony wejścia (330/60/150/240°, ściany równoległe do granic): `strona()` wybiera lepszą wersję, zwykłą lub odbitą; `miejsce()` ustawia dom na działce.
 - Własne narzędzie i własny wygląd; kryteria oceny są opisane na stronie i nie są normą.
 
 ## Dalszy plan

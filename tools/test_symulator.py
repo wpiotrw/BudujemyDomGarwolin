@@ -16,4 +16,10 @@ with sync_playwright() as p:
     g.click('[data-dom=vizja]'); g.click('[data-u=C]'); ust(g,'#sy-t',8); g.click('[data-k=gora]'); g.wait_for_timeout(700); sc.screenshot(path=f'{out}/sy_vizja.png')
     ust(g,'#sy-f',100); g.check('[data-o=zadaszenie]'); g.check('[data-o=dach]'); g.click('[data-k=skos]'); g.wait_for_timeout(700); sc.screenshot(path=f'{out}/sy_dach.png'); print(g.inner_text('[data-gran]'),'|',g.inner_text('[data-naj]'),'|',g.inner_text('[data-suma]'))
     t=g.inner_text('[data-godz]'); g.click('[data-graj]'); g.wait_for_timeout(2500); print('graj',t,'->',g.inner_text('[data-godz]')); g.click('[data-graj]'); d=g.inner_text('[data-data]'); g.click('[data-rok]'); g.wait_for_timeout(2500); print('rok',d,'->',g.inner_text('[data-data]')); g.click('[data-rok]'); print('poza ekran',g.evaluate('document.documentElement.scrollWidth-innerWidth'))
+    g=nowa(1360,900,'?dom=flix&u=A&godz=9.5')
+    for d in('sg1','abakon','flix','vizja'):
+        g.click(f'[data-dom={d}]'); g.wait_for_timeout(1500); print(d,[x.replace('\n',' ') for x in g.locator('.sy4k').all_inner_texts()])
+        for k in 'NESW': g.click(f'.systr [data-st={k}]'); g.wait_for_timeout(150); print('  ',k,g.inner_text('[data-front]'),'|',g.inner_text('[data-gran]') or 'z raportu '+(g.locator('.syust [aria-pressed=true]').inner_text()[:14]),'|',g.inner_text('[data-suma]'))
+        g.locator('.sy4').screenshot(path=f'{out}/s4_{d}.png')
+    g.click('.sy4k >> nth=3'); g.wait_for_timeout(900); g.screenshot(path=f'{out}/s4_w.png')
     g=nowa(390,844,'?dom=sg1&u=A&godz=11',has_touch=True,is_mobile=True); g.screenshot(path=f'{out}/sy_t.png',full_page=True); print('telefon poza ekran',g.evaluate('document.documentElement.scrollWidth-innerWidth')); b.close()
