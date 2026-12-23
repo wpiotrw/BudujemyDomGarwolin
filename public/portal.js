@@ -4,7 +4,10 @@
   const plynnie = f => document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches ? document.startViewTransition(f) : f();
   let lupa = [], ktory = 0, baza = null;
   const pokazLupe = i => { ktory = (i + lupa.length) % lupa.length; const b = lupa[ktory], im = $('img', b); $('#lupai').src = b.dataset.src; $('#lupai').alt = im.alt; $('#lupai').className = ''; $('#lupat').textContent = im.alt; };
+  // „Wróć”: poprzednia strona portalu (pomija skoki do sekcji); bez historii działa zwykły link do działu
+  const wstecz = e => { const n = window.navigation; if (!n?.entries || e.ctrlKey || e.metaKey || e.shiftKey) return; const l = n.entries(), i = n.currentEntry?.index ?? -1; for (let j = i - 1; j >= 0; j--) if (l[j].url && new URL(l[j].url).pathname !== location.pathname) { e.preventDefault(); history.go(j - i); return; } };
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-wroc]')) return wstecz(e);
     const t = e.target, b = t.closest('button');
     if (t.closest('dialog a')) t.closest('dialog').close();
     if (t.tagName === 'DIALOG') return t.close();

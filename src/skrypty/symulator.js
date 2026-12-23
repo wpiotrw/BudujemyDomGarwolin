@@ -60,7 +60,7 @@ const IKG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7
 function stop() { cancelAnimationFrame(gra); gra = 0; $$('.sygraj').forEach(b => { b.innerHTML = IKG; b.classList.remove('gra'); }); }
 // rekomendacje
 const pam = new Map(), mia = (d, f, l) => { const k = d + f + l; if (!pam.has(k)) pam.set(k, N.miary(DANE[d], f, l)); return pam.get(k); };
-const NAZ = Object.fromEntries($$('[data-dom]').map(b => [b.dataset.dom, b.textContent])), stro = f => N.STRONY.find(q => q[1] === f)[2], STR4 = ['od północy', 'od wschodu', 'od południa', 'od zachodu'], odk = a => STR4[Math.floor(((a + 75) % 360) / 90)], proc = x => Math.round(x * 100) + '%', nrp = p => `${p.nr.replace(/^[01]\./, '')}. ${p.n}`;
+const NAZ = Object.fromEntries($$('[data-dom]').map(b => [b.dataset.dom, b.dataset.n])), stro = f => N.STRONY.find(q => q[1] === f)[2], STR4 = ['od północy', 'od wschodu', 'od południa', 'od zachodu'], odk = a => STR4[Math.floor(((a + 75) % 360) / 90)], proc = x => Math.round(x * 100) + '%', nrp = p => `${p.nr.replace(/^[01]\./, '')}. ${p.n}`;
 const prio = () => $$('[data-pri][aria-pressed=true]').map(b => b.dataset.pri);
 function najlepsze(d, dz, pri) { return N.DOJAZD[dz].flatMap(f => [false, true].map(l => N.dopasuj(mia(d, f, l), pri))).sort((a, b) => b.suma - a.suma || b.gr.cien - a.gr.cien || (a.m.f === 240) - (b.m.f === 240))[0]; }
 const wariant = (f, l, dz) => Object.entries(N.USTAWIENIA).find(([k, q]) => q.f === f && q.l === l && q.n === dz)?.[0];

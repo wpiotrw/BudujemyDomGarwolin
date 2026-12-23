@@ -9,7 +9,7 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
 <div class="szer sy" data-sym>
   <div class="synag"><h1>Słońce w domu</h1><p>Wybierzcie dom i jego ustawienie, a potem przesuwajcie godzinę i datę. Zobaczycie, kiedy i do których pomieszczeń wpada słońce.</p></div>
   <div class="sywyb">
-    <div class="seg" role="group" aria-label="Dom">{DOMY.map((d, i) => <button type="button" data-dom={d.id} aria-pressed={i === 2 ? 'true' : 'false'}>{d.nazwa}</button>)}</div>
+    <div class="seg" role="group" aria-label="Dom">{DOMY.map((d, i) => <button type="button" data-dom={d.id} data-n={d.nazwa} title={`${d.firma}, ${d.nazwa}`} aria-pressed={i === 2 ? 'true' : 'false'}>{d.nazwa} <small>{d.firma}</small></button>)}</div>
   </div>
   <div class="sygl">
     <div class="sylewa">

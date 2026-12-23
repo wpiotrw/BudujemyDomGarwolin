@@ -21,7 +21,7 @@ const spis = [['dane', 'Dane i cena'], ['rzut', 'Rzut'], ['plan', 'Plan miejscow
   <div class="szer dpas"><div class="wyb"><div class="seg" role="group" aria-label="Ustawienie domu na działce" hidden={gal.length < 2}>{gal.map(([w, n], j) => <button data-war={w} aria-pressed={j ? 'false' : 'true'} title={`Działka ${n}`}>{w} <small>{n}</small></button>)}</div><div class="seg" role="group" aria-label="Ujęcie">{UJ.map(([u, n], j) => <button data-uj={u} aria-pressed={j ? 'false' : 'true'}>{n}</button>)}</div></div>
   <p class="uwaga">Wizualizacja poglądowa. Wymiary domu i działki są zgodne z planem; ogród, taras i ogrodzenie to propozycja, a utwardzona ulica to stan docelowy.{d.tab && ' Pozostałe ustawienia (B, C i D) obejrzycie w modelu 3D poniżej.'}</p></div>
 </section>
-<div class="szer dtyt"><div><p class="nad"><a href="/domy/">Wszystkie domy</a></p><h1>{d.nazwa}</h1><p class="firma">{d.firma}</p></div>
+<div class="szer dtyt"><div><h1>{d.nazwa}</h1><p class="firma">{d.firma}</p></div>
 <dl class="klucz"><div><dt>Powierzchnia</dt><dd>{d.metraz}</dd></div><div><dt>Obrys</dt><dd>{d.obrys}</dd></div><div><dt>Garaż</dt><dd>{d.garaz}</dd></div><div><dt>Cena</dt><dd>{d.cena}</dd><small>{d.cenaOpis}</small></div></dl></div>
 <Okno3D d={d} />
 <div class="szer uklad"><nav class="spis" aria-label="Na tej stronie">{spis.map(([a, b]) => <a href={`#${a}`}>{b}</a>)}</nav>

@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 4.0.1 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 4.1 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -18,6 +18,7 @@
 - Wariant C w oknie 3D i na renderach to odbicie wariantu A. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
 - Dane domów: tylko w `wizualizacje/houses_data.py`; `python3 tools/dane.py` tworzy `rzuty.json` i `slonce-domy.json` oraz sprawdza sumy powierzchni.
 - Nowy dom: wpis w `houses_data.py`, wpis w `DOMY` (`src/data/portal.js`), kolumna w tabelach `domy-tabela-ph.html` i `zgodnosc-ph.html`, rendery `nowe_<dom>_A_lot|A_ulica|A_ogrod|C_lot`, modele (`tools/modele.sh`).
+- Podpisy na `locator.jpg`, `gesut_media.jpg` i `teren.jpg`: `python3 tools/poprawki_map.py` (podkłady w `wizualizacje/podklady/`), potem usunąć `public/img/<nazwa>-*` i `node tools/obrazy.mjs`. Napisy muszą mieścić się w ramce rysunku.
 - Domy P.Homes: własne rysunki, bez kopiowania kart budynków (prawa producenta).
 
 ## Symulator nasłonecznienia (/slonce/)
@@ -42,3 +43,4 @@
 | 23.12.2026 | 3.5: symulator – automatyczna zmiana pór roku, tempo animacji, sekcja „Co radzimy” (`miary()`, `dopasuj()`). |
 | 23.12.2026 | 4.0: domy P.Homes P.1, P.2, P.13, P.14, P.21 (dane, strony, modele 3D, symulator). |
 | 23.12.2026 | 4.0.1: napis „Etap” w stopce zamiast „Status”. |
+| 23.12.2026 | 4.1: „Wróć” i ścieżka na każdej podstronie, menu domów wg producentów (`FIRMY`), poprawione podpisy na trzech rysunkach. |

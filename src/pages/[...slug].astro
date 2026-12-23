@@ -7,7 +7,7 @@ export function getStaticPaths() { return Object.entries(STRONY).map(([slug, p])
 const { slug, p } = Astro.props;
 ---
 <Strona tytul={p.t} opis={p.o}>
-<div class="tyt"><div class="szer">{p.nad && <p class="nad"><a href={`/${slug.split('/')[0]}/`}>{p.nad}</a></p>}<h1>{p.t}</h1><p>{p.o}</p></div></div>
+<div class="tyt"><div class="szer"><h1>{p.t}</h1><p>{p.o}</p></div></div>
 <div class={`szer uklad ${p.s.length < 2 ? 'jeden' : ''}`}>
   {p.s.length > 1 && <nav class="spis" aria-label="Na tej stronie">{p.s.map(([, id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>}
   <div class="art">
