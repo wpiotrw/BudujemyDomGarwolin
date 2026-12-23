@@ -1,1 +1,1 @@
-for v in D B C; do for w in lot ulica ogrod; do for h in vizja flix abakon sg1; do f=final5/${h}_${v}_$w.png; [ -s $f ] || { [ $v$w = Clot ] && continue; python3 scene5.py $h $v $w 1600 1067 22 /home/claude/r3d/tmp.png >/tmp/r.log 2>&1 && mv tmp.png $f && mv tmp.png.json $f.json; }; done; done; done
+for q in "A lot" "A ulica" "A ogrod" "C lot"; do set -- $q; for h in p14 p1 p2 p13 p21; do f=final5/${h}_$1_$2.png; [ -s $f ] || { python3 scene5.py $h $1 $2 1600 1067 22 /home/claude/r3d/tmp.png >/tmp/r.log 2>&1 && mv tmp.png $f && mv tmp.png.json $f.json; }; done; done

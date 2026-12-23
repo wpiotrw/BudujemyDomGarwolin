@@ -1,0 +1,14 @@
+---
+import DANE from '../data/slonce-domy.json';
+import * as N from '../skrypty/naslonecznienie.js';
+const { d, p } = Astro.props; const H = DANE[d.id], m = x => x.toFixed(1).replace('.', ','), g = x => m(x) + ' h';
+const wiersze = Object.entries(N.USTAWIENIA).filter(([, u]) => u.n === p).map(([k, { f, l }]) => { const mj = N.miejsce(H, k, f, l), o = N.ocen(H, f, l), s = o.pokoje.filter(q => q.ro === 'salon')[0]; return { k, mj, o, s, bok: k === 'B' || k === 'D' }; });
+const pri = Object.keys(N.PRIORYTETY), r = N.DOJAZD[p].flatMap(f => [false, true].map(l => N.dopasuj(N.miary(H, f, l), pri))).sort((a, b) => b.suma - a.suma)[0], st = N.STRONY.find(q => q[1] === r.m.f)[2];
+const naz = r.gr.n || 'na tarasie od ' + ['północy', 'wschodu', 'południa', 'zachodu'][Math.floor(((r.gr.az + 75) % 360) / 90)];
+---
+<div class="tw"><table class="num karty"><thead><tr><th>Ustawienie</th><th>Od ulicy</th><th>Od granicy bocznej</th><th>Za domem</th><th>Słońce w salonie 21 marca</th><th>Ocena słońca</th></tr></thead><tbody>
+{wiersze.map(({ k, mj, o, s, bok }) => <tr><td data-l="Ustawienie"><b>{k}</b> – {bok ? 'front na wschód' : `front od ul. ${p === '2221' ? 'Brzozowej' : 'Świerkowej'}`}</td><td data-l="Od ulicy">{m(mj.ulica)} m</td><td data-l="Od granicy bocznej">{m(mj.bok)} m</td><td data-l="Za domem">{m(mj.tyl)} m</td><td data-l="Słońce w salonie 21 marca">{g(s.G.r)}</td><td data-l="Ocena słońca">{o.suma} / 100</td></tr>)}
+</tbody></table></div>
+<p><b>Najwięcej słońca tam, gdzie trzeba:</b> wejście od {st}{r.m.l ? ', projekt w odbiciu lustrzanym' : ''}. To wynik dla wszystkich możliwych ustawień, także innych niż dwa z tabeli, z uwzględnieniem dzieci, tarasu i letniego upału. Dla dziecka najlepszy jest {r.dz[0].p.n.toLowerCase()} (nr {r.dz[0].p.nr.replace(/^0\./, '')}), a stół na popołudniowego grilla najlepiej postawić {naz}: 21 czerwca od 16:00 do 20:00 średnio {Math.round(r.gr.cien * 100)}% powierzchni jest w cieniu domu.</p>
+<p><a class="guz" href={`/slonce/?dom=${d.id}&u=${p === '2221' ? 'A' : 'C'}`}>Sprawdźcie w symulatorze</a></p>
+<p class="uwaga">„Od granicy bocznej” to mniejsza z dwóch odległości. „Za domem” to odległość od tylnej granicy działki. Media, koszty przyłączy i dojazd są takie same jak dla pozostałych domów na tej działce: <a href={`/dzialki/${p}/`}>działka {p}</a>.</p>

@@ -106,7 +106,8 @@ def light(p,e,c=(1,.62,.30),r=.06):
 # ---------- dom
 PZ=.30; T=.36
 X0,X1,Y0,Y1=4.0,4.0+HW,6.0,6.0+HD
-ENT=h['entrance']; g0,g1,gy=h['garage_door']; DX=HX(ENT[0]); DY=HY(ENT[1])
+PH=hk[0]=='p'; GAR=h['garage_door'] is not None
+ENT=h['entrance']; g0,g1,gy=h['garage_door'] or (12.2,14.8,10.0); DX=HX(ENT[0]); DY=HY(ENT[1])
 def bxg(face,val,out,a,b,z0,z1,n0,n1,m,bev=0):
     if face=='y': return box(HX(a),HX(b),HY(val+out*n0),HY(val+out*n1),z0+PZ,z1+PZ,m,bev)
     return box(HX(val+out*n0),HX(val+out*n1),HY(a),HY(b),z0+PZ,z1+PZ,m,bev)
@@ -120,7 +121,7 @@ def inside(p,x,y):
 for wd in h['walls']:
     p=wd['poly']; EZ=wd['h']; n=len(p)
     xs=[q[0] for q in p]; ys=[q[1] for q in p]
-    box(HX(min(xs)+.3),HX(max(xs)-.3),HY(min(ys)+(2.3 if hk=='sg1' and min(xs)==0 else .3)),HY(max(ys)-(1.5 if hk=='sg1' and min(xs)==0 else 1.2 if hk=='vizja' else .3)),PZ-.02,PZ,'path')
+    if not PH: box(HX(min(xs)+.3),HX(max(xs)-.3),HY(min(ys)+(2.3 if hk=='sg1' and min(xs)==0 else .3)),HY(max(ys)-(1.5 if hk=='sg1' and min(xs)==0 else 1.2 if hk=='vizja' else .3)),PZ-.02,PZ,'path')
     for i in range(n):
         a_,b_=p[i],p[(i+1)%n]
         face='y' if a_[1]==b_[1] else 'x'; val=a_[1] if face=='y' else a_[0]
@@ -187,7 +188,35 @@ def eaves(rect,eave,ov,sides='nsew',pipes=()):
         cyl((p+o[0],q+o[1],ez-.04),(u+o[0],v+o[1],ez-.04),.07,'dark')
 def pipe(x,y,z): cyl((x,y,0),(x,y,z),.045,'dark')
 RT=0
-if hk in('flix','vizja'):
+def gable(rect,eave,pitch,ov,axis):
+    x0,y0,x1,y1=rect; w0,w1=sorted((HX(x0),HX(x1))); u0,u1=sorted((HY(y0),HY(y1))); a0,a1,b0,b1=w0-ov,w1+ov,u0-ov,u1+ov; ez=eave+PZ; tp=math.tan(math.radians(pitch)); cs=math.cos(math.radians(pitch))
+    X=axis=='x'; hw=(b1-b0 if X else a1-a0)/2; L=(a1-a0) if X else (b1-b0); RZ=ez+hw*tp; sl=hw/cs; n=round(sl/.36); st=sl/n; mid=(b0+b1)/2 if X else (a0+a1)/2
+    P=(lambda l,t,z:(a0+l,t,z)) if X else (lambda l,t,z:(t,b0+l,z))
+    for sg,e in((1,b0 if X else a0),(-1,b1 if X else a1)):
+        v=[];f=[];uv=[]
+        for i in range(n):
+            s0,s1=i*st,min(sl,(i+1)*st+.02); h0,h1=s0*cs,s1*cs; k=len(v)
+            v+=[P(0,e+sg*h0,ez+h0*tp+.05),P(L,e+sg*h0,ez+h0*tp+.05),P(L,e+sg*h1,ez+h1*tp+.015),P(0,e+sg*h1,ez+h1*tp+.015),P(0,e+sg*h0,ez+h0*tp-.01),P(L,e+sg*h0,ez+h0*tp-.01)]
+            uv+=[(0,i*.36+.01),(L,i*.36+.01),(L,i*.36+.35),(0,i*.36+.35),(0,i*.36+.01),(L,i*.36+.01)]; f+=[(k,k+1,k+2,k+3) if (sg>0)==X else (k+3,k+2,k+1,k),(k+4,k+5,k+1,k)]
+        mesh('slope',v,f,'roof',uv); cyl(P(0,e-sg*.08,ez-.04),P(L,e-sg*.08,ez-.04),.07,'dark')
+        q=sorted((e,e+sg*max(ov,.02))); box(*((a0,a1,*q) if X else (*q,b0,b1)),ez-.03,ez-.005,'white')
+        for l in(.02,L-.02): cyl(P(l,e,ez-.03),P(l,mid,RZ-.03),.09,'dark')
+    cyl(P(0,mid,RZ+.03),P(L,mid,RZ+.03),.085,'dark')
+    c0,c1=(u0,u1) if X else (w0,w1); LW=(w1-w0) if X else (u1-u0)
+    for l in(ov+.002,ov+LW-.302): # sciany szczytowe
+        pr=[(c0,ez-.01),(c1,ez-.01),(c1,ez+ov*tp-.03),(mid,RZ-.04),(c0,ez+ov*tp-.03)]; v=[P(l+d,t,z) for d in(0,.3) for t,z in pr]
+        mesh('szczyt',v,[(4,3,2,1,0),(5,6,7,8,9)]+[(i,(i+1)%5,5+(i+1)%5,5+i) for i in range(5)],'plaster')
+    return RZ
+if PH:
+    for r_ in h['rooms']: box(HX(r_[2]+.05),HX(r_[4]-.05),HY(r_[3]+.05),HY(r_[5]-.05),PZ-.02,PZ,'path')
+    for R in h['roofs']:
+        if R['type']=='hip': g_=hip(R['rect'],R['eave'],R['pitch'],R['ov']); eaves(R['rect'],R['eave'],R['ov']); RT=max(RT,g_[5])
+        elif R['type']=='gable': RT=max(RT,gable(R['rect'],R['eave'],R['pitch'],R['ov'],R['axis']))
+        else:
+            x0,y0,x1,y1=R['rect']; box(HX(x0),HX(x1),HY(y0),HY(y1),R['z']+PZ,R['z']+R['th']+PZ,'plaster'); box(HX(x0)+.03,HX(x1)-.03,HY(y0)-.03,HY(y1)+.03,R['z']+R['th']+PZ,R['z']+R['th']+PZ+.06,'dark') if False else None
+            q=(*sorted((HX(x0),HX(x1))),*sorted((HY(y0),HY(y1)))); box(q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,R['z']+R['th']+PZ,R['z']+R['th']+PZ+.07,'dark'); RT=max(RT,R['z']+R['th']+PZ)
+    for px,py in h['posts']: box(HX(px),HX(px+.55),HY(py),HY(py+.5),0,h['walls'][0]['h']+PZ,'plaster')
+elif hk in('flix','vizja'):
     R=h['roofs'][0]; g_=hip(R['rect'],R['eave'],R['pitch'],R['ov']); eaves(R['rect'],R['eave'],R['ov']); RT=g_[5]
     for x,y in((X0+.12,Y0-.07),(X1-.12,Y0-.07),(X0+.12,Y1+.07),(X1-.12,Y1+.07)): pipe(x,y,g_[4]-.1)
 elif hk=='sg1':
@@ -211,7 +240,7 @@ else:
     for q in((x0-.07,x1+.07,y0-.07,y0+.33),(x0-.07,x0+.33,y0,y1),(x1-.33,x1+.07,y0,y1)): box(*q,3.32+PZ,3.37+PZ,'dark')
     box(x0+.2,x1-.2,y0+.2,y1,3.0+PZ,3.1+PZ,'dark')
     for x,y in((HX(.1),HY(12.88)),(HX(.1),HY(4.6)),(HX(13.45),HY(-.08))): pipe(x,y,ez-.1)
-cx,cy={'flix':(HX(11),HY(3.2)),'vizja':(HX(8.6),HY(4.2)),'sg1':(HX(10.5),HY(5)),'abakon':(HX(11.2),HY(5.0))}[hk]
+cx,cy={'flix':(HX(11),HY(3.2)),'vizja':(HX(8.6),HY(4.2)),'sg1':(HX(10.5),HY(5)),'abakon':(HX(11.2),HY(5.0)),'p1':(HX(5.6),HY(6.4)),'p2':(HX(5.6),HY(10.4)),'p13':(HX(4.6),HY(2.7)),'p14':(HX(15.3),HY(5.4)),'p21':(HX(13.9),HY(2.6))}[hk]
 box(cx-.3,cx+.3,cy-.3,cy+.3,RT-1.8,RT+.45,'plaster',.01); box(cx-.38,cx+.38,cy-.38,cy+.38,RT+.45,RT+.53,'dark')
 box(DX-1.1,DX+1.1,DY-1.3,DY,0,.16,'conc',.02); box(DX-.9,DX+.9,DY-.9,DY+.05,.16,.29,'conc',.02)
 def wl(x,y): box(x-.05,x+.05,y-.12,y,1.95,2.2,'dark'); box(x-.04,x+.04,y-.14,y-.05,1.92,1.95,'lamp'); light((x,y-.25,2.0),14)
@@ -219,9 +248,9 @@ dw=next(o for o in h['openings'] if o['kind']=='door')
 if hk not in('sg1','vizja'): wl(HX(dw['b']+.35),DY); 
 if hk=='flix': wl(HX(dw['a']-.35),DY); wl(HX(3.3),Y0)
 if hk in('sg1','vizja'): light((DX,DY-.5,2.7),30)
-wl(HX(g0-.3),HY(gy)); wl(HX(g1+.3),HY(gy))
+if GAR: wl(HX(g0-.3),HY(gy)); wl(HX(g1+.3),HY(gy))
 # ---------- uklad B i D: dom frontem na wschod (ENE); przeksztalcenie z ukladu A
-BD=var in('B','D'); FO=7.05 if hk=='abakon' else 7.5
+BD=var in('B','D'); FO=min(7.5,26.5-HD)
 def TT(x,y): return (x,y) if not BD else ((FO+y-6,2+x) if var=='B' else (PW-FO+6-y,10+HW-x))
 from mathutils import Matrix
 MT=Matrix.Identity(4) if not BD else (Matrix(((0,1,0,FO-6),(1,0,0,2),(0,0,1,0),(0,0,0,1))) if var=='B' else Matrix(((0,-1,0,PW-FO+6),(-1,0,0,10+HW),(0,0,1,0),(0,0,0,1))))

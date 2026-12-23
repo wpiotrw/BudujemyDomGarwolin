@@ -20,7 +20,7 @@ export function kierunek({ az, el }, f, l) { const c = Math.cos(el * R); return 
 
 export function przygotuj(H, opcje = {}) {
   const sc = H.s.map(([h, p]) => ({ h, e: p.map((a, i) => [a, p[(i + 1) % p.length]]) }));
-  const da = opcje.bezDachu ? [] : H.d.map(([x0, y0, x1, y1, z, p, ov]) => ({ x0: x0 - ov, y0: y0 - ov, x1: x1 + ov, y1: y1 + ov, z, k: Math.tan(p * R) }));
+  const da = opcje.bezDachu ? [] : H.d.map(([x0, y0, x1, y1, z, p, ov, typ = 'h']) => ({ x0: x0 - ov, y0: y0 - ov, x1: x1 + ov, y1: y1 + ov, z, typ, gora: z + p, k: typ === 'f' ? 0 : Math.tan(p * R) })) /* typ: h – czterospadowy, x/y – dwuspadowy z kalenicą wzdłuż osi, f – płaski (p = grubość) */;
   const pl = opcje.zadaszenie ? H.t.map(([a, b, c, d]) => [a, b, c, d, 2.75]) : [];
   return { sc, da, pl };
 }
@@ -32,7 +32,10 @@ export function zasloniete(g, x, y, z, [dx, dy, dz]) {
   }
   for (const d of g.da) { // bryła wypukła: spód na wysokości okapu i cztery połacie
     let a = 0, b = 1e9; const cl = (p, q) => { if (Math.abs(q) < 1e-9) { if (p < 0) b = -1; } else if (q > 0) a = Math.max(a, -p / q); else b = Math.min(b, -p / q); }; // p + q·t >= 0
-    cl(z - d.z, dz); cl(d.z + d.k * (x - d.x0) - z, d.k * dx - dz); cl(d.z + d.k * (d.x1 - x) - z, -d.k * dx - dz); cl(d.z + d.k * (y - d.y0) - z, d.k * dy - dz); cl(d.z + d.k * (d.y1 - y) - z, -d.k * dy - dz);
+    cl(z - d.z, dz);
+    if (d.typ === 'h' || d.typ === 'y') { cl(d.z + d.k * (x - d.x0) - z, d.k * dx - dz); cl(d.z + d.k * (d.x1 - x) - z, -d.k * dx - dz); } else { cl(x - d.x0, dx); cl(d.x1 - x, -dx); }
+    if (d.typ === 'h' || d.typ === 'x') { cl(d.z + d.k * (y - d.y0) - z, d.k * dy - dz); cl(d.z + d.k * (d.y1 - y) - z, -d.k * dy - dz); } else { cl(y - d.y0, dy); cl(d.y1 - y, -dy); }
+    if (d.typ === 'f') cl(d.gora - z, -dz);
     if (b > a + 1e-4) return true;
   }
   for (const [x0, y0, x1, y1, h] of g.pl) if (z < h) { const t = (h - z) / dz, q = x + t * dx, w = y + t * dy; if (q >= x0 && q <= x1 && w >= y0 && w <= y1) return true; }
@@ -48,7 +51,7 @@ export function okno(g, o, s, el) {
 }
 const wPok = (p, x, y) => p.r.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
 export function pokojeZOknami(H) {
-  return H.p.map((p, i) => ({ i, p, o: H.o.filter(o => { if (o[6] === 'garage' || o[6] === 'door') return false; const [nx, ny] = normalna(o), q = (o[2] + o[3]) / 2; const w = g => H.p.findIndex(r => wPok(r, (o[0] === 'y' ? q : o[1]) - nx * g, (o[0] === 'y' ? o[1] : q) - ny * g)), k = w(.3); return (k < 0 ? w(1.3) : k) === i; }) })).filter(q => q.o.length);
+  return H.p.map((p, i) => ({ i, p, o: p.z === 'gar' ? [] : H.o.filter(o => { if (o[6] === 'garage' || o[6] === 'door') return false; const [nx, ny] = normalna(o), q = (o[2] + o[3]) / 2; const w = g => H.p.findIndex(r => wPok(r, (o[0] === 'y' ? q : o[1]) - nx * g, (o[0] === 'y' ? o[1] : q) - ny * g)), k = w(.3); return (k < 0 ? w(1.3) : k) === i; }) })).filter(q => q.o.length);
 }
 export function taras(g, H, s, el) { if (el < 3) return 0; let n = 0, k = 0; for (const [a, b, c, d] of H.t) for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { k++; if (!zasloniete(g, a + (c - a) * (i + .5) / 6, b + (d - b) * (j + .5) / 6, .3, s)) n++; } return n / k; }
 // przebieg dnia: co 10 minut udział najlepiej oświetlonego okna w każdym pokoju i nasłoneczniona część tarasu
@@ -61,7 +64,7 @@ export function dzien(H, dn, f, l, opcje, g = przygotuj(H, opcje), pok = pokojeZ
 const PD = (() => { const [a, b] = wschodZachod(80); return (a + b) / 2; })(); // górowanie słońca 21 marca
 const PROG = .25, godz = (d, v, a = 0, b = 24, pr = PROG) => v.reduce((s, u, i) => s + (u >= pr && d.t[i] >= a && d.t[i] < b ? d.krok : 0), 0);
 export const ROLE = { salon: 'Salon', kuchnia: 'Kuchnia', dzieci: 'Pokój dziecka', sypialnia: 'Sypialnia', inne: '' };
-export function rola(p, H) { if (p.z === 'd') return /kuchnia/i.test(p.n) ? 'kuchnia' : 'salon'; if (p.z !== 'n') return 'inne'; if (/sypialnia/i.test(p.n)) return 'sypialnia'; const n = H.p.filter(q => q.z === 'n'), m = q => parseFloat(q.m2.replace(',', '.')); return n.some(q => /sypialnia/i.test(q.n)) || m(p) < Math.max(...n.map(m)) || n.find(q => m(q) === m(p)) !== p ? 'dzieci' : 'sypialnia'; }
+export function rola(p, H) { if (/gościnn/i.test(p.n)) return 'inne'; if (p.z === 'd') return /kuchnia/i.test(p.n) ? 'kuchnia' : 'salon'; if (p.z !== 'n') return 'inne'; if (/sypialnia/i.test(p.n)) return 'sypialnia'; const n = H.p.filter(q => q.z === 'n'), m = q => parseFloat(q.m2.replace(',', '.')); return n.some(q => /sypialnia/i.test(q.n)) || m(p) < Math.max(...n.map(m)) || n.find(q => m(q) === m(p)) !== p ? 'dzieci' : 'sypialnia'; }
 const WAGA = { salon: 3, kuchnia: 1, dzieci: 1.5, sypialnia: 1.5, taras: 2 }, o1 = x => Math.max(0, Math.min(1, x));
 export const DNI3 = { r: dzienRoku(3, 21), l: dzienRoku(6, 21), z: dzienRoku(12, 21) };
 export function ocen(H, f, l, opcje = {}, role = {}, krok = KROK) {
@@ -75,7 +78,7 @@ export function ocen(H, f, l, opcje = {}, role = {}, krok = KROK) {
 export const STRONY = [['N', 330, 'północy'], ['E', 60, 'wschodu'], ['S', 150, 'południa'], ['W', 240, 'zachodu']]; // ściany równoległe do granic działek
 // środek domu w układzie działki: X wzdłuż ulicy, Y w głąb (0 = granica od ulicy); działka 30,5 × 36 m
 export function miejsce(H, baza, f, l) {
-  const PW = 30.5, PD = 36, bz = baza < 'C', ax = bz ? 240 : 60, ay = bz ? 150 : 330, q = USTAWIENIA[baza], bok = baza === 'B' || baza === 'D', fo = H.D > 15 ? 7.05 : 7.5;
+  const PW = 30.5, PD = 36, bz = baza < 'C', ax = bz ? 240 : 60, ay = bz ? 150 : 330, q = USTAWIENIA[baza], bok = baza === 'B' || baza === 'D', fo = Math.min(7.5, 26.5 - H.D);
   let x = bok ? (baza === 'B' ? fo + H.D / 2 : PW - fo - H.D / 2) : 4 + H.W / 2, y = 6 + (bok ? H.W : H.D) / 2; const nr = [];
   for (const [, p] of H.s) for (const [px, py] of p) { const dx = px - H.W / 2, dy = py - H.D / 2, ex = (l ? f + 90 : f - 90) * R, ey = f * R, e = dx * Math.sin(ex) + dy * Math.sin(ey), n = dx * Math.cos(ex) + dy * Math.cos(ey); nr.push([e * Math.sin(ax * R) + n * Math.cos(ax * R), e * Math.sin(ay * R) + n * Math.cos(ay * R)]); }
   const a = Math.min(...nr.map(p => p[0])), b = Math.max(...nr.map(p => p[0])), c = Math.min(...nr.map(p => p[1])), d = Math.max(...nr.map(p => p[1]));
@@ -94,13 +97,14 @@ export function strona(H, f, opcje, role) { const a = ocen(H, f, false, opcje, r
 const GRILL = [16, 20];
 function cienTarasu(g, r, f, l) { let c = 0, k = 0; const [a, b, x, y] = r; for (let t = GRILL[0]; t <= GRILL[1]; t += .5) { const p = slonce(DNI3.l, t), s = kierunek(p, f, l); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { k++; if (p.el < 3 || zasloniete(g, a + (x - a) * (i + .5) / 6, b + (y - b) * (j + .5) / 6, .9, s)) c++; } } return c / k; }
 export function miary(H, f, l) {
-  const o = ocen(H, f, l, {}, {}, 1 / 3), g = przygotuj(H), gz = przygotuj(H, { zadaszenie: true }), bok = (l ? f - 90 : f + 90) + 360;
-  return { f, l, pok: o.pokoje, tar: H.t.map((r, i) => ({ az: (i ? bok : f + 180) % 360, cien: cienTarasu(g, r, f, l), zad: cienTarasu(gz, r, f, l) })) };
+  const o = ocen(H, f, l, {}, {}, 1 / 3), g = przygotuj(H), gz = przygotuj(H, { zadaszenie: true }), azT = ([a, , c]) => { const s = (a + c) / 2, k = l ? 90 : -90; return (s < 0 ? f - k : s > Math.max(...H.s[0][1].map(p => p[0])) ? f + k : f + 180) + 360; };
+  return { f, l, pok: o.pokoje, tar: H.t.map((r, i) => ({ az: azT(r) % 360, n: H.tn?.[i], cien: cienTarasu(g, r, f, l), zad: cienTarasu(gz, r, f, l) })) };
 }
 export const PRIORYTETY = { dzieci: 'Jasne pokoje dzieci', grill: 'Cień na popołudniowego grilla', salon: 'Słońce w salonie zimą', kuchnia: 'Słońce w kuchni rano', sypialnia: 'Chłodna sypialnia latem' };
 const oDz = G => o1(.8 * o1(G.r / 3) + .2 * o1(G.z / 2) - .3 * o1(G.wiecz / 4)), oSy = G => o1(1 - G.wiecz / 5), sred = v => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
 export function dopasuj(m, pri) {
-  const n = m.pok.filter(q => q.p.z === 'n'), S = m.pok.filter(q => q.p.z === 'd' && !/kuchnia/i.test(q.p.n)), K = m.pok.filter(q => /kuchnia/i.test(q.p.n)); let sy = n[0], mx = -1;
+  const n = m.pok.filter(q => q.p.z === 'n' && !/gościnn/i.test(q.p.n)), S = m.pok.filter(q => q.p.z === 'd' && !/kuchnia/i.test(q.p.n)), K0 = m.pok.filter(q => /kuchnia/i.test(q.p.n)), K = K0.length ? K0 : S; // bez osobnej kuchni liczy się pokój dzienny z aneksem
+  let sy = n[0], mx = -1;
   for (const q of n) { const v = (pri.includes('dzieci') ? sred(n.filter(x => x !== q).map(x => oDz(x.G))) : 0) + (pri.includes('sypialnia') ? oSy(q.G) : 0) - (1 - oSy(q.G)) * .01; if (v > mx) { mx = v; sy = q; } }
   const dz = n.filter(q => q !== sy).sort((a, b) => oDz(b.G) - oDz(a.G)), gr = [...m.tar].sort((a, b) => b.cien - a.cien)[0];
   const c = { dzieci: sred(dz.map(q => oDz(q.G))), grill: o1(gr.cien / .8), salon: o1(sred(S.map(q => q.G.z)) / 4), kuchnia: o1(sred(K.map(q => q.G.rano)) / 2.5), sypialnia: oSy(sy.G) };

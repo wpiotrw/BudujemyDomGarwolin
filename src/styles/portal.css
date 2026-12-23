@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .kopis dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:auto 0 0;padding-block:.8rem;border-block:1px solid var(--linia)}dt{color:var(--cichy);font-size:.86rem}dd{margin:0}.kopis dd{font-weight:600;font-size:.98rem;line-height:1.3}
 .cena{margin:.9rem 0 .7rem}.cena b{font-size:1.3rem;margin-right:.5rem}.cena span{color:var(--cichy);font-size:.92rem}
 .plan{margin:0;font-size:.95rem;display:flex;align-items:center}.plan.ok{color:var(--ok)}.plan.no{color:var(--no)}.plan.ck{color:var(--ck)}
-.trzy .kopis dl,.trzy .cena,.trzy .has{display:none}.trzy .kopis h3{font-size:1.2rem;margin-bottom:.7rem}
+.trzy:not(.pelne) .kopis dl,.trzy:not(.pelne) .cena,.trzy:not(.pelne) .has{display:none}.trzy .kopis h3{font-size:1.2rem;margin-bottom:.7rem}
 .mk{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;font-size:.85rem;font-weight:600;line-height:1;margin-right:.5rem;flex:none;color:#fff}.mk.ok{background:#1e7d39}.mk.no{background:#c5301f}.mk.ck{background:#e8a200;color:#1b1b1b}
 .dwie{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px)}.dwie a{text-decoration:none}.dwie img{border-radius:var(--r);width:100%}.dwie h3{font-size:1.7rem;margin-top:1.1rem}.dwie p{color:#d3e0db}.dwie b{color:#ffb48f}.uw{margin:2rem 0 0;color:#d3e0db}
 .tematy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,48px)}.tematy a{display:block;padding:1.3rem 0;border-top:2px solid var(--swierk);color:inherit;text-decoration:none}:root[data-theme=dark] .tematy a{border-color:var(--link)}.tematy a:hover h3{color:var(--akc)}.tematy p{margin:.4rem 0 0;color:var(--cichy)}
@@ -114,3 +114,6 @@ table.karty thead{display:none}table.karty tr{display:block;padding:1rem 0;borde
 .dol a:hover,.dol button:hover{color:var(--akc);background:var(--in-t)}
 }
 @media(hover:hover) and (max-width:1020px){.spis a.tu:hover{background:var(--swierk);color:#fff}}
+
+.grupa{margin:2rem 0 0}.plry{gap:1.4rem 2rem;margin:.6rem 0 1rem}.plry h3{font-size:1.1rem;margin-bottom:.4rem}.plry ul{margin:0;padding-left:1.2rem}.plry li{margin-bottom:.45rem}
+.seg[hidden]{display:none}

@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 3.5 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 4.0 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -16,7 +16,9 @@
 ## Model 3D i wizualizacje
 - Scena: `wizualizacje/scena.py <dom> <A|B|C|D> <lot|ulica|ogrod> 1600 1067 22 plik.png` (Blender/bpy); `glb` jako widok eksportuje model, potem `tools/modele.sh`.
 - Wariant C w oknie 3D i na renderach to odbicie wariantu A. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
-- Rzuty: `src/data/rzuty.json` z `wizualizacje/houses_data.py`; suma powierzchni musi się zgadzać z danymi producenta.
+- Dane domów: tylko w `wizualizacje/houses_data.py`; `python3 tools/dane.py` tworzy `rzuty.json` i `slonce-domy.json` oraz sprawdza sumy powierzchni.
+- Nowy dom: wpis w `houses_data.py`, wpis w `DOMY` (`src/data/portal.js`), kolumna w tabelach `domy-tabela-ph.html` i `zgodnosc-ph.html`, rendery `nowe_<dom>_A_lot|A_ulica|A_ogrod|C_lot`, modele (`tools/modele.sh`).
+- Domy P.Homes: własne rysunki, bez kopiowania kart budynków (prawa producenta).
 
 ## Symulator nasłonecznienia (/slonce/)
 - Obliczenia: `src/skrypty/naslonecznienie.js`; dane domów: `src/data/slonce-domy.json`; widok 3D: `symulator3d.js`; sterowanie: `symulator.js`.
@@ -38,3 +40,4 @@
 | 23.12.2026 | 3.4: dział „Słońce” z symulatorem nasłonecznienia. |
 | 23.12.2026 | 3.4.1: nazwa „Symulator nasłonecznienia”. |
 | 23.12.2026 | 3.5: symulator – automatyczna zmiana pór roku, tempo animacji, sekcja „Co radzimy” (`miary()`, `dopasuj()`). |
+| 23.12.2026 | 4.0: domy P.Homes P.1, P.2, P.13, P.14, P.21 (dane, strony, modele 3D, symulator). |

@@ -4,7 +4,7 @@ import KartaDomu from '../components/KartaDomu.astro';
 import { DOMY } from '../data/portal.js';
 import { obraz } from '../lib/tresc.js';
 const tematy = [
-  ['/plan-miejscowy/', 'Plan miejscowy', 'Dach 30–45°, parter do 1 m nad terenem. Dwa z czterech domów wymagają zmiany projektu.'],
+  ['/plan-miejscowy/', 'Plan miejscowy', 'Dach 30–45°, parter do 1 m nad terenem. Sześć z dziewięciu domów wymaga zmiany projektu.'],
   ['/media/', 'Media i koszty przyłączy', 'Łącznie ok. 20–36 tys. zł na każdej z działek.'],
   ['/media/wnioski/', 'Wnioski do PGE, PWiK i PSG', 'Formularze krok po kroku, z podpowiedziami do każdego pola.'],
   ['/technologia/', 'Technologia ścian', 'Szkielet, keramzytobeton czy żelbet – oraz opinie właścicieli.'],
@@ -13,15 +13,16 @@ const tematy = [
 ];
 const kroki = ['Wypis i wyrys z planu miejscowego', 'Pytania do producentów o dach', 'Warunki przyłączenia mediów', 'Dojazd i zjazd na działkę', 'Projekt i pozwolenie na budowę'];
 ---
-<Strona start tytul="Dom w Garwolinie" opis="Dwie działki i cztery domy parterowe w Garwolinie: wizualizacje, koszty, media i formalności.">
+<Strona start tytul="Dom w Garwolinie" opis="Dwie działki i dziewięć domów parterowych w Garwolinie: wizualizacje, koszty, media i formalności.">
 <section class="hero">
   <div class="hfoto" set:html={obraz('nowe_flix_A_ulica', 'Dom parterowy 120 na działce 2221, widok od ul. Brzozowej – wizualizacja', { sizes: '100vw', lazy: false })} />
   <div class="szer htekst"><h1>Dom Garwolin – działki, wizualizacje</h1><p>Budowa domu parterowego w Garwolinie: wizualizacje, koszty, media i formalności w jednym miejscu.</p>
   <div class="guziki"><a class="guz pelny" href="/domy/">Porównaj domy</a><a class="guz" href="/dzialki/">Zobacz działki</a></div></div>
 </section>
 <section class="pas"><div class="szer">
-  <div class="nagl"><h2>Cztery domy</h2><p>Każdy pokazany na działce 2221, w tych samych warunkach. Ceny obejmują różny zakres prac, więc porównujcie je z opisem.</p></div>
-  <div class="domy4">{DOMY.map(d => <KartaDomu d={d} />)}</div>
+  <div class="nagl"><h2>Dziewięć domów</h2><p>Każdy pokazany na działce 2221, w tych samych warunkach. Ceny obejmują różny zakres prac, więc porównujcie je z opisem.</p></div>
+  <div class="domy4">{DOMY.filter(d => !d.tab).map(d => <KartaDomu d={d} />)}</div>
+  <h3 class="grupa">Domy P.Homes</h3><div class="domy4 trzy pelne">{DOMY.filter(d => d.tab).map(d => <KartaDomu d={d} />)}</div>
 </div></section>
 <section class="pas ciemny"><div class="szer">
   <div class="nagl"><h2>Która działka?</h2><p>Obie mają 30,5 × 36 m. Różnią się słońcem, dojazdem i dostępem do sieci.</p></div>

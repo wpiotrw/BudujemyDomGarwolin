@@ -11,9 +11,9 @@ const { slug, p } = Astro.props;
 <div class={`szer uklad ${p.s.length < 2 ? 'jeden' : ''}`}>
   {p.s.length > 1 && <nav class="spis" aria-label="Na tej stronie">{p.s.map(([, id, n]) => <a href={`#${id}`}>{n}</a>)}</nav>}
   <div class="art">
-    {slug === 'domy' && <div class="domy4">{DOMY.map(d => <KartaDomu d={d} />)}</div>}
+    {slug === 'domy' && <><div class="domy4">{DOMY.filter(d => !d.tab).map(d => <KartaDomu d={d} />)}</div><h2>Domy P.Homes</h2><div class="domy4 trzy pelne">{DOMY.filter(d => d.tab).map(d => <KartaDomu d={d} />)}</div></>}
     {p.s.map(([f, id]) => <section id={id} set:html={fragment(f, { historia: f === 'historia' })} />)}
-    {p.domy && <div class="domy4">{DOMY.map(d => <KartaDomu d={d} kotwica={`#dz${p.domy}`} widok={p.domy === '2224' ? 'C_lot' : 'A_lot'} />)}</div>}
+    {p.domy && <div class="domy4 trzy">{DOMY.map(d => <KartaDomu d={d} kotwica={`#dz${p.domy}`} widok={p.domy === '2224' ? 'C_lot' : 'A_lot'} />)}</div>}
   </div>
 </div>
 </Strona>

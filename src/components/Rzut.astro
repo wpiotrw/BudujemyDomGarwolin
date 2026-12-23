@@ -13,7 +13,7 @@ const uz = Object.keys(ST).filter(z => h.p.some(q => q.z === z));
     {h.o.map(([f, v, a, b, k]) => <line class={`ot o-${k}`} x1={f === 'y' ? a : v} x2={f === 'y' ? b : v} y1={f === 'y' ? v : a} y2={f === 'y' ? v : b} />)}
     {h.p.map((q, i) => { const [x, y] = pl(q.r); return <text x={x} y={y + .22} data-p={i}>{q.nr.replace(/^[01]\./, '')}</text>; })}
     <path class="we" d={`M${h.w[0]} ${h.w[1] + .35}l-.32 .6h.64z`} /><text class="ops" x={h.w[0]} y={h.w[1] + 1.4}>wejście</text>
-    <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama garażowa</text>
+    {h.g && <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama garażowa</text>}
   </svg></div>
   <div class="rzlista"><p class="rzinfo" aria-live="polite"><b>{d.nazwa}</b><span>Wskażcie pomieszczenie na rzucie lub na liście.</span></p>
   <ul>{h.p.map((q, i) => <li><button data-p={i} aria-pressed="false" data-st={ST[q.z]}><i class={`z-${q.z}`}></i><span>{q.nr.replace(/^[01]\./, '')}. {q.n}</span><b>{q.m2} m²</b></button></li>)}<li class="suma"><span>Razem pomieszczenia</span><b>{suma} m²</b></li></ul>
