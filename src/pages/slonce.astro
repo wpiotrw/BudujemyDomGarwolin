@@ -16,17 +16,20 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
       <div class="syscena"><div class="syplotno"></div>
         <div class="syzegar"><b data-godz>13:00</b><span data-data>21 czerwca</span><span data-sl></span></div>
         <div class="o3narz"><button type="button" data-k="gora" class="tx">Z góry</button><button type="button" data-k="skos" class="tx">Z ukosa</button><button type="button" data-k="blisko" class="tx">Z bliska</button><button type="button" data-k="l" aria-label="Obróć widok w lewo">⟲</button><button type="button" data-k="p" aria-label="Obróć widok w prawo">⟳</button><button type="button" data-k="+" aria-label="Przybliż">+</button><button type="button" data-k="-" aria-label="Oddal">−</button></div>
+        <p class="sypora" data-pora aria-hidden="true"></p>
         <p class="o3stan" role="status"></p>
       </div>
       <div class="syczas">
-        <button type="button" class="sygraj" data-graj aria-label="Odtwórz cały dzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button type="button" class="sygraj" data-graj aria-label="Odtwórz cały dzień" title="Odtwórz cały dzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
         <div class="sysuw"><label for="sy-t">Godzina</label><input id="sy-t" type="range" min="4" max="21.5" step="0.0833" value="13"><div class="syskala" data-skala-t></div></div>
         <div class="seg2 syskok"><button type="button" data-s="w">Wschód</button><button type="button" data-s="p">Południe</button><button type="button" data-s="z">Zachód</button></div>
       </div>
+      <div class="syauto"><button type="button" class="syautob" data-auto aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4M4 4v4h4M4 13a8 8 0 0 0 14.3 4M20 20v-4h-4"/></svg><span>Automatycznie zmieniaj pory roku</span></button>
+        <div class="seg2 sytempo" role="group" aria-label="Tempo animacji"><span>Tempo</span><button type="button" data-tempo="0.5" aria-pressed="false">wolne</button><button type="button" data-tempo="1" aria-pressed="true">zwykłe</button><button type="button" data-tempo="2" aria-pressed="false">szybkie</button></div></div>
       <div class="syczas syrok">
-        <button type="button" class="sygraj maly" data-rok aria-label="Odtwórz cały rok o tej samej godzinie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-        <div class="sysuw"><label for="sy-d">Dzień roku</label><input id="sy-d" type="range" min="1" max="365" step="1" value="172"><div class="syskala mies">{MIES.map(m => <span>{m}</span>)}</div></div>
-        <div class="seg2 syskok"><button type="button" data-dn="172" aria-pressed="true">Lato</button><button type="button" data-dn="80" aria-pressed="false">Wiosna i jesień</button><button type="button" data-dn="355" aria-pressed="false">Zima</button></div>
+        <button type="button" class="sygraj maly" data-rok aria-label="Odtwórz cały rok o tej samej godzinie" title="Odtwórz cały rok o tej samej godzinie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="sysuw"><label for="sy-d">Dzień roku <span class="syw8">– przycisk obok przesuwa datę przy stałej godzinie</span></label><input id="sy-d" type="range" min="1" max="365" step="1" value="172"><div class="syskala mies">{MIES.map(m => <span>{m}</span>)}</div></div>
+        <div class="seg2 syskok"><button type="button" data-dn="80" aria-pressed="false">Wiosna</button><button type="button" data-dn="172" aria-pressed="true">Lato</button><button type="button" data-dn="266" aria-pressed="false">Jesień</button><button type="button" data-dn="355" aria-pressed="false">Zima</button></div>
       </div>
     </div>
     <div class="syprawa">
@@ -43,6 +46,11 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
       <p class="uwaga">Ocena dotyczy tylko słońca. Nie obejmuje podjazdu, prywatności ogrodu, mediów ani zgodności z planem miejscowym.</p>
     </div>
   </div>
+  <section class="sysek syrad"><h2>Co radzimy</h2><p>Zaznaczcie, na czym Wam zależy. Porównujemy wejście od ulicy, od wschodu i od zachodu, w zwykłej i odbitej wersji projektu, i wskazujemy najlepsze ustawienie na każdej działce.</p>
+    <div class="sypri" role="group" aria-label="Co jest dla Was ważne">{[['dzieci', 'Jasne pokoje dzieci'], ['grill', 'Cień na popołudniowego grilla'], ['salon', 'Słońce w salonie zimą'], ['kuchnia', 'Słońce w kuchni rano'], ['sypialnia', 'Chłodna sypialnia latem']].map(([k, n]) => <button type="button" data-pri={k} aria-pressed="true">{n}</button>)}</div>
+    <div class="syrek" data-rek aria-live="polite"><p class="uwaga">Liczymy…</p></div>
+    <h3>Który dom najlepiej spełnia te priorytety</h3><div class="tw"><table class="num sytab" data-dommy></table></div>
+    <p class="uwaga">Cień na grilla to średnia część tarasu w cieniu domu 21 czerwca między 16:00 a 20:00, na wysokości stołu. Rekomendacja dotyczy tylko słońca: nie sprawdza podjazdu, linii zabudowy ani mediów. Wejścia od zachodu nie ma w raporcie, więc wymaga osobnego sprawdzenia.</p></section>
   <section class="sysek"><h2>Ten sam dom, cztery strony wejścia</h2><p class="uwaga">Północ jest u góry każdego rzutu. Żółte plamy to słońce na podłodze o wybranej godzinie, a pomarańczowe okna są oświetlone. Dla każdej strony pokazujemy lepszą wersję projektu: zwykłą albo odbitą. Kliknijcie rzut, żeby otworzyć go w widoku 3D.</p><div class="sy4" data-cztery></div>
     <p class="uwaga">Ściany domu są równoległe do granic działki, więc „północ” to dokładnie północny północny zachód (330°), a kolejne strony są co 90°. To porównanie słońca, a nie propozycja ustawienia: wejście od strony przeciwnej do ulicy wymaga dłuższego podjazdu.</p></section>
   <section class="sysek"><h2>Kiedy słońce jest w którym pomieszczeniu</h2><p class="uwaga" data-opis-osi></p><div class="syos" data-os></div></section>

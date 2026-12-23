@@ -90,3 +90,21 @@ export function plamy(g, o, s, el) {
 }
 // lepsza z dwóch wersji projektu (zwykła lub odbita) dla podanej strony wejścia
 export function strona(H, f, opcje, role) { const a = ocen(H, f, false, opcje, role), b = ocen(H, f, true, opcje, role); const sa = o => o.pokoje.filter(q => q.ro === 'salon').reduce((x, q) => x + q.G.r, 0); return b.suma > a.suma || (b.suma === a.suma && sa(b) > sa(a)) ? { ...b, l: true } : { ...a, l: false }; }
+// --- rekomendacje: miary dla jednego ustawienia, potem ocena według wybranych priorytetów
+const GRILL = [16, 20];
+function cienTarasu(g, r, f, l) { let c = 0, k = 0; const [a, b, x, y] = r; for (let t = GRILL[0]; t <= GRILL[1]; t += .5) { const p = slonce(DNI3.l, t), s = kierunek(p, f, l); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { k++; if (p.el < 3 || zasloniete(g, a + (x - a) * (i + .5) / 6, b + (y - b) * (j + .5) / 6, .9, s)) c++; } } return c / k; }
+export function miary(H, f, l) {
+  const o = ocen(H, f, l, {}, {}, 1 / 3), g = przygotuj(H), gz = przygotuj(H, { zadaszenie: true }), bok = (l ? f - 90 : f + 90) + 360;
+  return { f, l, pok: o.pokoje, tar: H.t.map((r, i) => ({ az: (i ? bok : f + 180) % 360, cien: cienTarasu(g, r, f, l), zad: cienTarasu(gz, r, f, l) })) };
+}
+export const PRIORYTETY = { dzieci: 'Jasne pokoje dzieci', grill: 'Cień na popołudniowego grilla', salon: 'Słońce w salonie zimą', kuchnia: 'Słońce w kuchni rano', sypialnia: 'Chłodna sypialnia latem' };
+const oDz = G => o1(.8 * o1(G.r / 3) + .2 * o1(G.z / 2) - .3 * o1(G.wiecz / 4)), oSy = G => o1(1 - G.wiecz / 5), sred = v => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
+export function dopasuj(m, pri) {
+  const n = m.pok.filter(q => q.p.z === 'n'), S = m.pok.filter(q => q.p.z === 'd' && !/kuchnia/i.test(q.p.n)), K = m.pok.filter(q => /kuchnia/i.test(q.p.n)); let sy = n[0], mx = -1;
+  for (const q of n) { const v = (pri.includes('dzieci') ? sred(n.filter(x => x !== q).map(x => oDz(x.G))) : 0) + (pri.includes('sypialnia') ? oSy(q.G) : 0) - (1 - oSy(q.G)) * .01; if (v > mx) { mx = v; sy = q; } }
+  const dz = n.filter(q => q !== sy).sort((a, b) => oDz(b.G) - oDz(a.G)), gr = [...m.tar].sort((a, b) => b.cien - a.cien)[0];
+  const c = { dzieci: sred(dz.map(q => oDz(q.G))), grill: o1(gr.cien / .8), salon: o1(sred(S.map(q => q.G.z)) / 4), kuchnia: o1(sred(K.map(q => q.G.rano)) / 2.5), sypialnia: oSy(sy.G) };
+  return { m, c, sy, dz, gr, salon: S, kuchnia: K, suma: Math.round(100 * sred(pri.map(k => c[k]))) };
+}
+// strony wejścia bez objeżdżania domu: od ulicy albo z boku działki
+export const DOJAZD = { 2221: [330, 60, 240], 2224: [150, 60, 240] };

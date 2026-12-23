@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 3.4.1 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 3.5 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -37,3 +37,4 @@
 | 22.12.2026 | 3.3: wyraźne podświetlenie menu, ikon i przycisków pod kursorem; bieżąca strona zaznaczona w menu. |
 | 23.12.2026 | 3.4: dział „Słońce” z symulatorem nasłonecznienia. |
 | 23.12.2026 | 3.4.1: nazwa „Symulator nasłonecznienia”. |
+| 23.12.2026 | 3.5: symulator – automatyczna zmiana pór roku, tempo animacji, sekcja „Co radzimy” (`miary()`, `dopasuj()`). |
