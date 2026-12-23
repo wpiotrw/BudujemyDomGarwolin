@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 3.4 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 3.4.1 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -18,7 +18,7 @@
 - Wariant C w oknie 3D i na renderach to odbicie wariantu A. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
 - Rzuty: `src/data/rzuty.json` z `wizualizacje/houses_data.py`; suma powierzchni musi się zgadzać z danymi producenta.
 
-## Symulator słońca (/slonce/)
+## Symulator nasłonecznienia (/slonce/)
 - Obliczenia: `src/skrypty/naslonecznienie.js`; dane domów: `src/data/slonce-domy.json`; widok 3D: `symulator3d.js`; sterowanie: `symulator.js`.
 - Po zmianie: `node tools/test_slonce.mjs` (musi dać „ZGODNE Z RAPORTEM”) i `python3 tools/test_symulator.py dist KATALOG`.
 - Cztery strony wejścia (330/60/150/240°, ściany równoległe do granic): `strona()` wybiera lepszą wersję, zwykłą lub odbitą; `miejsce()` ustawia dom na działce.
@@ -36,3 +36,4 @@
 | 22.12.2026 | 3.3: komplet wizualizacji A–D (48), model 3D z cieniem i godziną, rzut z pomieszczeniami. |
 | 22.12.2026 | 3.3: wyraźne podświetlenie menu, ikon i przycisków pod kursorem; bieżąca strona zaznaczona w menu. |
 | 23.12.2026 | 3.4: dział „Słońce” z symulatorem nasłonecznienia. |
+| 23.12.2026 | 3.4.1: nazwa „Symulator nasłonecznienia”. |
