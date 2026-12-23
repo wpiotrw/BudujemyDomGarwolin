@@ -1,0 +1,74 @@
+// Silnik nasłonecznienia: układ rzutu (x w prawo, y w stronę frontu, z w górę, metry).
+// Promień z punktu okna lub tarasu do słońca sprawdzamy ze ścianami (wielokąt o wysokości h) i dachem czterospadowym z okapem.
+const R = Math.PI / 180, SZ = 51.8808, DL = 21.6331;
+export const USTAWIENIA = { A: { f: 330, l: true, n: '2221' }, B: { f: 60, l: false, n: '2221' }, C: { f: 150, l: false, n: '2224' }, D: { f: 60, l: false, n: '2224' } };
+export const letni = dn => dn >= 87 && dn < 304; // 28 marca – 30 października 2027
+export const dzienRoku = (m, d) => Math.round((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 0)) / 864e5);
+export const dataDnia = dn => new Date(Date.UTC(2027, 0, dn));
+export function slonce(dn, godz) {
+  const utc = letni(dn) ? 2 : 1, jd = Date.UTC(2027, 0, dn) / 864e5 + 2440587.5 + (godz - utc) / 24, T = (jd - 2451545) / 36525;
+  const L = (280.46646 + T * 36000.76983) % 360, M = (357.52911 + T * 35999.05029) * R, e = .016708634 - T * .000042037;
+  const C = Math.sin(M) * (1.914602 - T * .004817) + Math.sin(2 * M) * .019993 + Math.sin(3 * M) * .000289, om = (125.04 - 1934.136 * T) * R, l = (L + C - .00569 - .00478 * Math.sin(om)) * R;
+  const ob = (23.439291 - T * .0130042 + .00256 * Math.cos(om)) * R, dek = Math.asin(Math.sin(ob) * Math.sin(l)), y = Math.tan(ob / 2) ** 2, L0 = L * R;
+  const rc = 4 / R * (y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) - .5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M));
+  const h = (((godz - utc) * 60 + rc + 4 * DL) / 4 - 180) * R, f = SZ * R, el = Math.asin(Math.sin(f) * Math.sin(dek) + Math.cos(f) * Math.cos(dek) * Math.cos(h));
+  return { az: (Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(f) - Math.tan(dek) * Math.cos(f)) / R + 540) % 360, el: el / R };
+}
+export function wschodZachod(dn) { let a = null, b = null; for (let t = 2; t < 23; t += 1 / 60) { const e = slonce(dn, t).el > -.833; if (e && a === null) a = t; if (!e && a !== null && b === null) b = t; } return [a, b]; }
+// kierunek do słońca w układzie rzutu; f – azymut frontu (+y), l – odbicie lustrzane
+export function kierunek({ az, el }, f, l) { const c = Math.cos(el * R); return [Math.cos((az - (l ? f + 90 : f - 90)) * R) * c, Math.cos((az - f) * R) * c, Math.sin(el * R)]; }
+
+export function przygotuj(H, opcje = {}) {
+  const sc = H.s.map(([h, p]) => ({ h, e: p.map((a, i) => [a, p[(i + 1) % p.length]]) }));
+  const da = opcje.bezDachu ? [] : H.d.map(([x0, y0, x1, y1, z, p, ov]) => ({ x0: x0 - ov, y0: y0 - ov, x1: x1 + ov, y1: y1 + ov, z, k: Math.tan(p * R) }));
+  const pl = opcje.zadaszenie ? H.t.map(([a, b, c, d]) => [a, b, c, d, 2.75]) : [];
+  return { sc, da, pl };
+}
+export function zasloniete(g, x, y, z, [dx, dy, dz]) {
+  if (dz <= .02) return true;
+  for (const { h, e } of g.sc) for (const [[ax, ay], [bx, by]] of e) {
+    const ex = bx - ax, ey = by - ay, m = dx * ey - dy * ex; if (Math.abs(m) < 1e-9) continue;
+    const t = ((ax - x) * ey - (ay - y) * ex) / m, u = ((ax - x) * dy - (ay - y) * dx) / m; if (t > .004 && u >= 0 && u <= 1 && z + t * dz < h) return true;
+  }
+  for (const d of g.da) { // bryła wypukła: spód na wysokości okapu i cztery połacie
+    let a = 0, b = 1e9; const cl = (p, q) => { if (Math.abs(q) < 1e-9) { if (p < 0) b = -1; } else if (q > 0) a = Math.max(a, -p / q); else b = Math.min(b, -p / q); }; // p + q·t >= 0
+    cl(z - d.z, dz); cl(d.z + d.k * (x - d.x0) - z, d.k * dx - dz); cl(d.z + d.k * (d.x1 - x) - z, -d.k * dx - dz); cl(d.z + d.k * (y - d.y0) - z, d.k * dy - dz); cl(d.z + d.k * (d.y1 - y) - z, -d.k * dy - dz);
+    if (b > a + 1e-4) return true;
+  }
+  for (const [x0, y0, x1, y1, h] of g.pl) if (z < h) { const t = (h - z) / dz, q = x + t * dx, w = y + t * dy; if (q >= x0 && q <= x1 && w >= y0 && w <= y1) return true; }
+  return false;
+}
+const normalna = o => o[0] === 'y' ? [0, o[7]] : [o[7], 0];
+// udział szyby w słońcu, 0–1; kąt padania na ścianę co najmniej 5°, słońce wyżej niż 3°
+export function okno(g, o, s, el) {
+  const [nx, ny] = normalna(o), c = s[0] * nx + s[1] * ny; if (el < 3 || c < .0872) return 0;
+  const [f, v, a, b, z, h] = o; let n = 0, k = 0;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const q = a + (b - a) * (i + .5) / 6, w = z + h * (j + .5) / 4; k++; if (!zasloniete(g, (f === 'y' ? q : v) + nx * .02, (f === 'y' ? v : q) + ny * .02, w, s)) n++; }
+  return n / k;
+}
+const wPok = (p, x, y) => p.r.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
+export function pokojeZOknami(H) {
+  return H.p.map((p, i) => ({ i, p, o: H.o.filter(o => { if (o[6] === 'garage' || o[6] === 'door') return false; const [nx, ny] = normalna(o), q = (o[2] + o[3]) / 2; const w = g => H.p.findIndex(r => wPok(r, (o[0] === 'y' ? q : o[1]) - nx * g, (o[0] === 'y' ? o[1] : q) - ny * g)), k = w(.3); return (k < 0 ? w(1.3) : k) === i; }) })).filter(q => q.o.length);
+}
+export function taras(g, H, s, el) { if (el < 3) return 0; let n = 0, k = 0; for (const [a, b, c, d] of H.t) for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { k++; if (!zasloniete(g, a + (c - a) * (i + .5) / 6, b + (d - b) * (j + .5) / 6, .3, s)) n++; } return n / k; }
+// przebieg dnia: co 10 minut udział najlepiej oświetlonego okna w każdym pokoju i nasłoneczniona część tarasu
+const KROK = 1 / 6;
+export function dzien(H, dn, f, l, opcje, g = przygotuj(H, opcje), pok = pokojeZOknami(H), krok = KROK) {
+  const t = [], w = pok.map(() => []), ta = [];
+  for (let q = 4; q <= 21.5; q += krok) { const p = slonce(dn, q), s = kierunek(p, f, l); t.push(q); pok.forEach((r, i) => w[i].push(p.el < 3 ? 0 : Math.max(...r.o.map(o => okno(g, o, s, p.el))))); ta.push(taras(g, H, s, p.el)); }
+  return { t, w, ta, krok };
+}
+const PD = (() => { const [a, b] = wschodZachod(80); return (a + b) / 2; })(); // górowanie słońca 21 marca
+const PROG = .25, godz = (d, v, a = 0, b = 24, pr = PROG) => v.reduce((s, u, i) => s + (u >= pr && d.t[i] >= a && d.t[i] < b ? d.krok : 0), 0);
+export const ROLE = { salon: 'Salon', kuchnia: 'Kuchnia', dzieci: 'Pokój dziecka', sypialnia: 'Sypialnia', inne: '' };
+export function rola(p, H) { if (p.z === 'd') return /kuchnia/i.test(p.n) ? 'kuchnia' : 'salon'; if (p.z !== 'n') return 'inne'; if (/sypialnia/i.test(p.n)) return 'sypialnia'; const n = H.p.filter(q => q.z === 'n'), m = q => parseFloat(q.m2.replace(',', '.')); return n.some(q => /sypialnia/i.test(q.n)) || m(p) < Math.max(...n.map(m)) || n.find(q => m(q) === m(p)) !== p ? 'dzieci' : 'sypialnia'; }
+const WAGA = { salon: 3, kuchnia: 1, dzieci: 1.5, sypialnia: 1.5, taras: 2 }, o1 = x => Math.max(0, Math.min(1, x));
+export const DNI3 = { r: dzienRoku(3, 21), l: dzienRoku(6, 21), z: dzienRoku(12, 21) };
+export function ocen(H, f, l, opcje = {}, role = {}, krok = KROK) {
+  const g = przygotuj(H, opcje), pok = pokojeZOknami(H), D = Object.fromEntries(Object.entries(DNI3).map(([k, dn]) => [k, dzien(H, dn, f, l, opcje, g, pok, krok)])); let su = 0, wa = 0;
+  const pokoje = pok.map((r, i) => { const ro = role[r.i] || rola(r.p, H), G = { r: godz(D.r, D.r.w[i]), l: godz(D.l, D.l.w[i]), z: godz(D.z, D.z.w[i]), rano: godz(D.r, D.r.w[i], 0, 11), wiecz: godz(D.l, D.l.w[i], 15), norma: godz(D.r, D.r.w[i], PD - 5, PD + 5) }; let q = null;
+    if (ro === 'salon') q = .5 * o1(G.z / 4) + .5 * o1(G.r / 5) - .25 * o1(G.wiecz / 5); if (ro === 'kuchnia') q = .3 + .7 * o1(G.rano / 2.5) - .3 * o1(G.wiecz / 5); if (ro === 'dzieci') q = .8 * o1(G.r / 3) + .2 * o1(G.z / 2) - .3 * o1(G.wiecz / 4); if (ro === 'sypialnia') q = .6 * o1(G.rano / 2) + .4 * o1(G.r / 3) - .4 * o1(G.wiecz / 4);
+    if (q !== null) { q = o1(q); su += q * WAGA[ro]; wa += WAGA[ro]; } return { i: r.i, p: r.p, ro, G, q }; });
+  const T = { r: godz(D.r, D.r.ta, 0, 24, .5), l: godz(D.l, D.l.ta, 0, 24, .5), z: godz(D.z, D.z.ta, 0, 24, .5), wiecz: godz(D.l, D.l.ta, 15, 24, .5) }, qt = o1(.6 * o1(T.r / 5) + .4 * o1(T.wiecz / 3)); su += qt * WAGA.taras; wa += WAGA.taras;
+  return { pokoje, taras: { G: T, q: qt }, suma: Math.round(100 * su / wa) };
+}

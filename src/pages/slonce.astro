@@ -1,0 +1,65 @@
+---
+import Strona from '../layouts/Strona.astro';
+import { DOMY } from '../data/portal.js';
+import DANE from '../data/slonce-domy.json';
+import '../styles/slonce.css';
+const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+---
+<Strona tytul="Słońce w domu" opis="Symulator nasłonecznienia: zobaczcie, o której godzinie i w jakiej porze roku słońce wpada do kuchni, salonu, pokoi i na taras.">
+<div class="szer sy" data-sym>
+  <div class="synag"><h1>Słońce w domu</h1><p>Wybierzcie dom i jego ustawienie, a potem przesuwajcie godzinę i datę. Zobaczycie, kiedy i do których pomieszczeń wpada słońce.</p></div>
+  <div class="sywyb">
+    <div class="seg" role="group" aria-label="Dom">{DOMY.map((d, i) => <button type="button" data-dom={d.id} aria-pressed={i === 2 ? 'true' : 'false'}>{d.nazwa}</button>)}</div>
+  </div>
+  <div class="sygl">
+    <div class="sylewa">
+      <div class="syscena"><div class="syplotno"></div>
+        <div class="syzegar"><b data-godz>13:00</b><span data-data>21 czerwca</span><span data-sl></span></div>
+        <div class="o3narz"><button type="button" data-k="gora" class="tx">Z góry</button><button type="button" data-k="skos" class="tx">Z ukosa</button><button type="button" data-k="blisko" class="tx">Z bliska</button><button type="button" data-k="l" aria-label="Obróć widok w lewo">⟲</button><button type="button" data-k="p" aria-label="Obróć widok w prawo">⟳</button><button type="button" data-k="+" aria-label="Przybliż">+</button><button type="button" data-k="-" aria-label="Oddal">−</button></div>
+        <p class="o3stan" role="status"></p>
+      </div>
+      <div class="syczas">
+        <button type="button" class="sygraj" data-graj aria-label="Odtwórz cały dzień"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="sysuw"><label for="sy-t">Godzina</label><input id="sy-t" type="range" min="4" max="21.5" step="0.0833" value="13"><div class="syskala" data-skala-t></div></div>
+        <div class="seg2 syskok"><button type="button" data-s="w">Wschód</button><button type="button" data-s="p">Południe</button><button type="button" data-s="z">Zachód</button></div>
+      </div>
+      <div class="syczas syrok">
+        <button type="button" class="sygraj maly" data-rok aria-label="Odtwórz cały rok o tej samej godzinie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="sysuw"><label for="sy-d">Dzień roku</label><input id="sy-d" type="range" min="1" max="365" step="1" value="172"><div class="syskala mies">{MIES.map(m => <span>{m}</span>)}</div></div>
+        <div class="seg2 syskok"><button type="button" data-dn="172" aria-pressed="true">Lato</button><button type="button" data-dn="80" aria-pressed="false">Wiosna i jesień</button><button type="button" data-dn="355" aria-pressed="false">Zima</button></div>
+      </div>
+    </div>
+    <div class="syprawa">
+      <h2>Ustawienie domu</h2>
+      <div class="o3war syust">{[['A', '2221', 'front od ul. Brzozowej'], ['B', '2221', 'front na wschód'], ['C', '2224', 'front od ul. Świerkowej'], ['D', '2224', 'front na wschód']].map(([u, n, o]) => <button type="button" data-u={u} aria-pressed="false"><b>{u} · działka {n}</b><span>{o}</span></button>)}</div>
+      <div class="syobr"><label for="sy-f">Własny obrót: <output data-front></output></label>
+        <div class="syhist" data-hist aria-hidden="true"></div>
+        <input id="sy-f" type="range" min="0" max="355" step="5" value="60">
+        <p class="uwaga" data-naj></p><p class="uwaga ost" data-gran></p></div>
+      <div class="syopc"><label><input type="checkbox" data-o="l"><span>Odbicie lustrzane projektu</span></label><label><input type="checkbox" data-o="zadaszenie"><span>Zadaszenie tarasów (2,75 m)</span></label><label><input type="checkbox" data-o="dach"><span>Pokaż dach i całe ściany</span></label></div>
+      <div class="sywynik"><span>Ocena słońca</span><b data-suma>–</b><span>na 100 punktów</span></div>
+      <p class="uwaga">Ocena dotyczy tylko słońca. Nie obejmuje podjazdu, prywatności ogrodu, mediów ani zgodności z planem miejscowym.</p>
+    </div>
+  </div>
+  <section class="sysek"><h2>Kiedy słońce jest w którym pomieszczeniu</h2><p class="uwaga" data-opis-osi></p><div class="syos" data-os></div></section>
+  <section class="sysek"><h2>Czy pomieszczenia są dobrze ustawione</h2><div class="sykar" data-karty></div></section>
+  <section class="sysek"><h2>Porównanie czterech ustawień</h2><div class="tw"><table class="num sytab" data-tab></table></div>
+    <p class="uwaga">Godziny z 21 marca (tak samo 23 września) / 21 czerwca / 21 grudnia. Sypialnie i pokoje: średnia.</p></section>
+  <section class="sysek"><h2>Jak to liczymy</h2>
+    <p>Położenie słońca wyliczamy dla Garwolina co 10 minut. Z 24 punktów na każdym oknie prowadzimy linię do słońca i sprawdzamy, czy zasłania ją dach z okapem albo ściana domu. Pomieszczenie ma słońce, gdy oświetlona jest co najmniej jedna czwarta któregoś z jego okien, a taras – gdy oświetlona jest co najmniej jego połowa.</p>
+    <details><summary>Kryteria oceny</summary><ul>
+      <li><b>Salon</b> (waga 3): pełna ocena przy 4 h słońca w grudniu i 5 h w marcu; punkty odejmuje słońce latem po godz. 15:00, bo najmocniej nagrzewa dom.</li>
+      <li><b>Kuchnia</b> (waga 1): poranne słońce w marcu do godz. 11:00, najlepiej 2,5 h lub więcej; bez gorącego letniego popołudnia.</li>
+      <li><b>Pokój dziecka</b> (waga 1,5): co najmniej 3 h w marcu i 2 h w grudniu; bez długiego letniego słońca po 15:00.</li>
+      <li><b>Sypialnia</b> (waga 1,5): poranne słońce i chłodny letni wieczór.</li>
+      <li><b>Taras</b> (waga 2): 5 h słońca w marcu i 3 h letnim popołudniem.</li></ul>
+      <p>To nasze kryteria, a nie norma. Jeśli wolicie chłodną sypialnię albo cień na tarasie, patrzcie na godziny, a nie na punkty.</p></details>
+    <p><b>Próg 3 godzin.</b> Nowe warunki techniczne (§ 56, w mocy od 1 grudnia 2026 r.) wymagają, żeby w dniach równonocy słońce świeciło do pomieszczenia mieszkalnego co najmniej 3 godziny, licząc od 5 godzin przed południem słonecznym do 5 godzin po nim. W mieszkaniu wielopokojowym wystarczy jedno takie pomieszczenie. Znacznik „3 h” pokazuje, które pomieszczenia spełniają to w modelu; nie zastępuje to obliczeń projektanta.</p>
+    <p><b>Uproszczenia.</b> Położenie okien i ścianek odtworzyliśmy z rzutów producentów, więc jest przybliżone. Nie uwzględniamy domów i drzew sąsiadów, ogrodzenia, firan ani chmur. Kąt dachu Padiglione 4 (38°) i Domu parterowego 126,89 (30°) przyjęliśmy. Między kuchnią a salonem nie rysujemy ściany. Godziny różnią się od tabel na stronach działek, bo tam liczone jest słońce na całej ścianie, bez okapu.</p>
+    <p class="uwaga">Źródło przepisu: <a href="https://api.sejm.gov.pl/eli/acts/DU/2026/1579/text.pdf" target="_blank" rel="noopener">Dz.U. 2026 poz. 1579, § 56</a> (sprawdzone 23.12.2026).</p></section>
+  <script type="application/json" id="sy-dane" is:inline set:html={JSON.stringify(DANE)}></script>
+</div>
+</Strona>
+<script>
+import '../skrypty/symulator.js';
+</script>

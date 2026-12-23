@@ -16,7 +16,7 @@
     if (b.dataset.szukaj !== undefined) { $('#szukaj').showModal(); $('#q').focus(); wczytaj(); }
     if (b.classList.contains('zoom')) { lupa = $$('.zoom').filter(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden'); pokazLupe(lupa.indexOf(b)); $('#lupa').showModal(); }
     if (b.dataset.lp) pokazLupe(ktory + +b.dataset.lp);
-    if (b.closest('.seg')) { $$('button', b.closest('.seg')).forEach(x => x.setAttribute('aria-pressed', x === b)); const w = $('[data-war][aria-pressed=true]').dataset.war + $('[data-uj][aria-pressed=true]').dataset.uj; $$('[data-scena] figure').forEach(f => f.classList.toggle('on', f.dataset.w === w)); }
+    if (b.dataset.war || b.dataset.uj) { $$('button', b.closest('.seg')).forEach(x => x.setAttribute('aria-pressed', x === b)); const w = $('[data-war][aria-pressed=true]').dataset.war + $('[data-uj][aria-pressed=true]').dataset.uj; $$('[data-scena] figure').forEach(f => f.classList.toggle('on', f.dataset.w === w)); }
     if (b.closest('[data-rzut]') && b.dataset.p) wskaz(b.closest('[data-rzut]'), b.dataset.p, true);
     if (b.closest('.vt')) { const p = b.closest('.hpanel'); plynnie(() => { $$('.vt button', p).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.vpanel', p).forEach(v => v.hidden = v.dataset.vp !== b.dataset.v); }); }
   });

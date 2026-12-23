@@ -27,7 +27,7 @@ for f,p in P.items():
     for a in p.select('a[href],source[srcset],img[src],[data-src]'):
         for h in [a.get('href'),a.get('src'),a.get('data-src')]+[x.split()[0] for x in (a.get('srcset') or '').split(',') if x.strip()]:
             if not h or h.startswith(('http','mailto','data:')): continue
-            path,_,an=h.partition('#'); t=f if not path else D+path+('index.html' if path.endswith('/') else '')
+            path,_,an=h.partition('#'); path=path.partition('?')[0]; t=f if not path else D+path+('index.html' if path.endswith('/') else '')
             if not os.path.exists(t): print('BRAK',f,h); err+=1
             elif an and not P[t].find(id=an): print('BRAK KOTWICY',f,h); err+=1
 print('Bledy odsylaczy:',err)
