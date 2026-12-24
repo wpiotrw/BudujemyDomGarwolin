@@ -1,6 +1,6 @@
 ---
 import Strona from '../layouts/Strona.astro';
-import { DOMY } from '../data/portal.js';
+import { DOMY, FIRMY } from '../data/portal.js';
 import DANE from '../data/slonce-domy.json';
 import '../styles/slonce.css';
 const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
@@ -9,6 +9,7 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
 <div class="szer sy" data-sym>
   <div class="synag"><h1>Słońce w domu</h1><p>Wybierzcie dom i jego ustawienie, a potem przesuwajcie godzinę i datę. Zobaczycie, kiedy i do których pomieszczeń wpada słońce.</p></div>
   <div class="sywyb">
+    <label class="sywybt">Dom<select data-domsel>{FIRMY.map(([f, l]) => <optgroup label={f}>{l.map(d => <option value={d.id} selected={d.id === DOMY[2].id}>{d.nazwa}</option>)}</optgroup>)}</select></label>
     <div class="seg" role="group" aria-label="Dom">{DOMY.map((d, i) => <button type="button" data-dom={d.id} data-n={d.nazwa} title={`${d.firma}, ${d.nazwa}`} aria-pressed={i === 2 ? 'true' : 'false'}>{d.nazwa} <small>{d.firma}</small></button>)}</div>
   </div>
   <div class="sygl">

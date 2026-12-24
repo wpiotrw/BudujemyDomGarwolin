@@ -1,5 +1,5 @@
 // Mapa portalu: ktora czesc tresci (plik w src/tresc) jest na ktorej podstronie.
-export const WERSJA = '4.1', DATA = '23.12.2026';
+export const WERSJA = '4.2', DATA = '24.12.2026';
 export const DOMY = [
   { id: 'sg1', slug: 'model-s-g1', nazwa: 'Model S+G1', firma: 'Domy i Dachy', kol: 1, metraz: '144,62 m²', obrys: '16,33 × 12,20 m', garaz: '18,98 m²', dach: '25°', cena: '438 000 zł', cenaOpis: 'stan zamknięty wykończony z zewnątrz; deweloperski 528 000 zł', sciany: 'szkielet drewniany', plan: 'no', planOpis: 'dach 25° – plan wymaga 30–45°', haslo: 'Największy z czwórki, z zadaszonym tarasem' },
   { id: 'abakon', slug: 'padiglione-4', nazwa: 'Padiglione 4', firma: 'Abakon', kol: 2, metraz: '127,72 m²', obrys: '13,40 × 13,55 m', garaz: '33,73 m²', dach: 'kąt niepodany', cena: '450 997 zł', cenaOpis: 'brutto, zakres oferty uproszczonej, bez garażu', sciany: 'keramzytobeton', plan: 'no', planOpis: 'płaski dach garażu – do zmiany', haslo: 'Dom w kształcie litery L z dużym garażem w opcji' },

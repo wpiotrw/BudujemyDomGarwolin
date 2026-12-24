@@ -83,7 +83,7 @@ export async function otworz(el, dom, stan, zmiana) {
   const rys = () => { r.render(s, kam); const a = Math.atan2(st.target.x - kam.position.x, st.target.y - kam.position.y); zmiana?.({ kompas: MathUtils.radToDeg(a) + OSY[stan.w] }); };
   st.addEventListener('change', rys);
 
-  function kamera() { const f = kam.aspect < 1 ? 1.5 : 1; st.target.set(PW / 2, 14, 0); const p = { A: [24, -23, 19], B: [-7, -18, 19], C: [6.5, -23, 19], D: [37.5, -18, 19] }[stan.w]; kam.position.set(PW / 2 + (p[0] - PW / 2) * f, 15 + (p[1] - 15) * f, p[2] * f); st.update(); }
+  function kamera() { const f = kam.aspect < 1.4 ? Math.min(1.4 / kam.aspect, 1.7) : 1; st.target.set(PW / 2, 14, 0); const p = { A: [24, -23, 19], B: [-7, -18, 19], C: [6.5, -23, 19], D: [37.5, -18, 19] }[stan.w]; kam.position.set(PW / 2 + (p[0] - PW / 2) * f, 15 + (p[1] - 15) * f, p[2] * f); st.update(); }
   function swiatlo() {
     const { az, el } = slonce(stan.d, stan.t), k = MathUtils.degToRad(az - OSY[stan.w]), e = MathUtils.degToRad(Math.max(el, 1.5));
     slo.position.set(PW / 2 + Math.sin(k) * Math.cos(e) * 90, PD / 2 + Math.cos(k) * Math.cos(e) * 90, Math.sin(e) * 90);
@@ -102,7 +102,7 @@ export async function otworz(el, dom, stan, zmiana) {
     j.l.concat(j.k.slice(0, 3)).slice(0, 7).forEach((p, i) => { const l = new PointLight('#ffb468', 0, i < j.l.length ? 11 : 6, 1.7); l.position.set(p[0], p[1], p[2]); l.userData.moc = i < j.l.length ? 16 : 7; swiatla.push(l); akt.add(l); });
     if (w === 'C') { akt.scale.x = -1; akt.position.x = PW; } s.add(akt); ulica(w === 'A' || w === 'B' ? 'ul. Brzozowa' : 'ul. Świerkowa'); if (zKamera) kamera(); swiatlo(); zmiana?.({ laduje: false });
   }
-  const wymiar = () => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; r.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); if (akt) rys(); };
+  const wymiar = () => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; r.setSize(w, h, false); const stary = kam.aspect; kam.aspect = w / h; kam.updateProjectionMatrix(); if (akt) { if (Math.abs(stary / kam.aspect - 1) > .15) kamera(); else rys(); } };
   new ResizeObserver(wymiar).observe(el); wymiar(); await wariant(stan.w);
   return { wariant, swiatlo, kamera, obrot(dx) { const v = kam.position.clone().sub(st.target).applyAxisAngle(new Vector3(0, 0, 1), dx); kam.position.copy(st.target).add(v); st.update(); }, zblizenie(f) { const v = kam.position.clone().sub(st.target); v.setLength(MathUtils.clamp(v.length() * f, st.minDistance, st.maxDistance)); kam.position.copy(st.target).add(v); st.update(); } };
 }

@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 4.1 z 23.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 4.2 z 24.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -12,6 +12,10 @@
 - Do czytelnika „Wy”; skróty wyjaśniać przy pierwszym użyciu; tabela skrótów w `src/tresc/skroty.html`.
 - Wizualizacje: wymiary domów i działek z danych, ogród i ogrodzenie to propozycja – zawsze z podpisem „poglądowa”.
 - Kopie zapasowe: C:\Users\piowis\Documents\ClaudeBackups\Backups\
+
+## Telefon i tablet
+- Układ: `src/styles/telefon.css` (do 1020 px; osobny blok dla telefonu trzymanego poziomo). Jeden pasek menu, nic sterującego na widoku 3D, przyciski min. 40–44 px.
+- Po każdej zmianie wyglądu: `python3 tools/test_mobile.py dist KATALOG` (pion, mały telefon, poziom, tablet) i obejrzeć zrzuty.
 
 ## Model 3D i wizualizacje
 - Scena: `wizualizacje/scena.py <dom> <A|B|C|D> <lot|ulica|ogrod> 1600 1067 22 plik.png` (Blender/bpy); `glb` jako widok eksportuje model, potem `tools/modele.sh`.
@@ -44,3 +48,4 @@
 | 23.12.2026 | 4.0: domy P.Homes P.1, P.2, P.13, P.14, P.21 (dane, strony, modele 3D, symulator). |
 | 23.12.2026 | 4.0.1: napis „Etap” w stopce zamiast „Status”. |
 | 23.12.2026 | 4.1: „Wróć” i ścieżka na każdej podstronie, menu domów wg producentów (`FIRMY`), poprawione podpisy na trzech rysunkach. |
+| 24.12.2026 | 4.2: nowy układ na telefon i tablet (`telefon.css`, `tools/test_mobile.py`), długość podziałek na trzech mapach. |

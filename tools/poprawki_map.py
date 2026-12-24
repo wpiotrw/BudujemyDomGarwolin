@@ -6,16 +6,18 @@ def zapisz(im, svg, nazwa, skala=1):
     b = base64.b64encode(cv2.imencode('.png', im)[1]).decode()
     png = cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {w} {h}" width="{w*skala}" height="{h*skala}"><image width="{w}" height="{h}" xlink:href="data:image/png;base64,{b}"/>{svg}</svg>'.encode())
     cv2.imwrite(O + nazwa, cv2.imdecode(np.frombuffer(png, np.uint8), 1), [1, 92])
+def podz(im, y0, y1, x0, x1, ile):  # matplotlib przedluzyl konce linii podzialki; przycinamy do wlasciwej dlugosci
+    for a, b in ((x0 - 1, x0 + ile), (x1 - ile + 1, x1 + 2)): im[y0 - 2:y1 + 3, a:b] = im[y0 - 4:y0 - 3, a:b]
 def t(x, y, s, r=13, k='#222', g='normal', a='start', f='DejaVu Sans'): return f'<text x="{x}" y="{y}" font-family="{f}" font-size="{r}" font-weight="{g}" fill="{k}" text-anchor="{a}">{s}</text>'
 # 1. mapa polozenia
-im = cv2.imread(P + 'locator.jpg'); im[:, 679:697] = 255; im[:, 1372:] = 255
+im = cv2.imread(P + 'locator.jpg'); podz(im, 639, 646, 36, 209, 3); podz(im, 639, 646, 728, 817, 3); im[:, 679:697] = 255; im[:, 1372:] = 255
 def tab(x, y, kat, l1, l2, w, h=42): return f'<g transform="translate({x} {y}) rotate({kat})"><rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="6" fill="#ffd60a" stroke="#1a1a1a" stroke-width=".8"/>{t(0, -4, l1, 14.5, "#111", "bold", "middle")}{t(0, 14, l2, 13, "#111", "normal", "middle")}</g>'
 s = tab(868, 296, -29.6, 'ul. Brzozowa (pas trawy)', 'wjazd do 2221', 222) + tab(1128, 588, -29.4, 'ul. Świerkowa (pas trawy)', 'wjazd do 2224', 230) + tab(1288, 366, 59.6, 'ul. Świerkowa', 'urządzona jezdnia', 150)
 b = 'font-family="DejaVu Sans" font-size="15" text-anchor="middle"'
 s += f'<g transform="translate(1271 135) rotate(-29.6)"><rect x="-39" y="-10" width="78" height="20" fill="#fff" rx="2"/><text {b} y="5" fill="#222">Brzozowa</text></g><path d="M678 5V677M698.5 5V677M1370.5 5V677" stroke="#000" stroke-width="1.2"/>'
 zapisz(im[:, :1377], s, 'locator.jpg', 2)
 # 2. media: stare, nachodzace na siebie dlugosci zastapione tabelka (wartosci z tabeli w src/tresc/gesut.html)
-im = cv2.imread(P + 'gesut_media.jpg'); R = [(441, 290, 481, 309), (416, 305, 489, 330), (411, 320, 470, 341), (1541, 395, 1580, 416), (1510, 412, 1550, 433), (1463, 441, 1529, 462), (1438, 455, 1500, 477), (1398, 474, 1433, 496), (1350, 501, 1383, 524)]
+im = cv2.imread(P + 'gesut_media.jpg'); podz(im, 707, 713, 52, 125, 2); podz(im, 724, 729, 1010, 1101, 2); R = [(441, 290, 481, 309), (416, 305, 489, 330), (411, 320, 470, 341), (1541, 395, 1580, 416), (1510, 412, 1550, 433), (1463, 441, 1529, 462), (1438, 455, 1500, 477), (1398, 474, 1433, 496), (1350, 501, 1383, 524)]
 m = np.zeros(im.shape[:2], bool)
 for a, c, d, e in R: m[c:e, a:d] = True
 # pod liczbami odtwarzamy pas trawy (kolor i siatka kropek) oraz linie przylaczy
@@ -51,6 +53,6 @@ s = odt + tabelka(27, 116, [('● A', (39, 9, 42, 44)), ('■ B', (45, 9, 50, 52
 s += t(982, 521, 'dz. 2225', 15.5, '#444', f=I) + t(1374, 489, 'C', 17, '#000', '700', f=I) + t(1320, 520, 'D', 17, '#000', '700', f=I) + '<path d="M969 84V700" stroke="#222" stroke-width="1.6"/>'
 zapisz(im, s, 'gesut_media.jpg')
 # 3. teren: podpis skrzyzowania miesci sie w ramce
-im = cv2.imread(P + 'teren.jpg'); im[533:563, 1282:1535] = 255; im[533:563, 1463:1535] = 255
+im = cv2.imread(P + 'teren.jpg'); podz(im, 764, 771, 45, 124, 3); im[533:563, 1282:1535] = 255; im[533:563, 1463:1535] = 255
 s = '<path d="M1293.5 533V563M1377 533V563" stroke="#ddd"/><path d="M1460.3 530V566" stroke="#000" stroke-width="1.2"/>' + t(1452, 544, 'skrzyżowanie z ul. Świerkową (2235)', 12.2, '#000', a='end') + t(1452, 560, 'teren ≈ 145,0', 12.2, '#000', a='end')
 zapisz(im, s, 'teren.jpg')

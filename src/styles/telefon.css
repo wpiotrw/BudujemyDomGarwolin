@@ -1,0 +1,45 @@
+/* Telefon i tablet. Zasady: jeden pasek menu (pion: dół, poziom: lewy bok), nagłówek przewija się razem ze stroną,
+   nic sterującego nie leży na widoku 3D, przyciski mają co najmniej 44 px. Test: tools/test_mobile.py */
+html .sywybt{display:none}
+@media(max-width:1020px){
+html{scroll-padding-top:66px}
+html .gora{position:static}html .gora .szer{height:52px}html .gora [data-szukaj]{display:none}
+html .spis{top:0}
+.dol>*{padding:.4rem 0 .35rem;font-size:.74rem;min-height:50px;align-content:center}
+.stopka{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wroc .szer{min-height:46px}
+.rzlista button,html .syn,html .syk select{min-height:44px}
+html .dpas{grid-template-columns:minmax(0,1fr);gap:.7rem}html .kopis dl{grid-template-columns:auto auto auto;justify-content:space-between}html .kopis dd{font-size:.93rem}html .klucz dd{font-size:1.12rem}
+/* symulator */
+html .syscena{position:relative;top:auto;z-index:0;height:auto;max-height:none;aspect-ratio:auto;display:grid;background:var(--tlo2);border:1px solid var(--linia)}
+html .syplotno{position:relative;inset:auto;height:min(88vw,50svh)}
+html .syzegar{position:static;order:-1;border-radius:0;padding:.45rem .9rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .8rem}html .syzegar b{font-size:1.35rem;min-width:3.4em}html .syzegar span{font-size:.86rem}html .syzegar span[data-sl]{flex:0 0 100%;font-size:.79rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .syscena .o3narz,html .o3scena .o3narz{position:static;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:.5rem;gap:.4rem}html .syscena .o3narz button,html .o3scena .o3narz button{flex:1 0 auto}html .syscena .o3narz .tx{padding:0 .7rem;font-size:.88rem}
+html .syscena .o3narz [data-k="+"],html .syscena .o3narz [data-k="-"]{display:none}
+html .syscena .o3stan{position:absolute;top:56px;bottom:auto}
+html .sygl{display:flex;flex-direction:column;align-items:stretch;gap:0}html .syprawa{display:contents}html .syprawa>h2:first-child,html .syprawa>.systr{order:-1}html .syprawa>.systr{margin-bottom:.8rem}html .syprawa>.dal{margin-top:1.6rem}
+html .sywyb .seg{display:none}html .sywybt{display:block;font-weight:600}html .sywybt select{display:block;width:100%;min-height:48px;margin-top:.3rem;padding:.4rem .8rem;font:inherit;font-weight:400;font-size:1rem;border:1.5px solid var(--linia);border-radius:10px;background:var(--tlo);color:var(--tekst)}
+/* model 3D na stronie domu */
+html .o3scena{aspect-ratio:auto;max-height:none;display:grid}html .o3plotno{position:relative;inset:auto;height:min(92vw,56svh)}html .o3scena:fullscreen{grid-template-rows:minmax(0,1fr) auto}html .o3scena:fullscreen .o3plotno{height:100%}
+}
+@media(max-width:700px){.syk dl{gap:1rem}.pas{padding-block:40px}h1{font-size:2rem}.hfoto img{min-height:min(78svh,640px)}}
+/* telefon trzymany poziomo */
+@media(max-width:1020px) and (max-height:500px) and (orientation:landscape){
+body{padding-left:calc(62px + env(safe-area-inset-left,0px));padding-right:env(safe-area-inset-right,0px)}
+html{scroll-padding-top:10px}
+.dol{inset:0 auto 0 0;width:calc(62px + env(safe-area-inset-left,0px));padding:0 0 0 env(safe-area-inset-left,0px);grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);border-top:0;border-right:1px solid var(--linia)}.dol>*{min-height:0;font-size:.7rem;padding:.2rem 0}
+html .gora .szer{height:46px}html .spis{position:static}.stopka{padding-bottom:40px}
+h1{font-size:1.9rem}html .synag p{margin-bottom:.7rem}.tyt{padding-block:20px}.pas{padding-block:32px}
+.htekst{padding-block:22px}.htekst h1{font-size:2rem;max-width:none}.htekst p{font-size:1rem;margin:.5rem 0}.guziki{margin-top:.8rem}.hfoto img{height:100%;min-height:calc(100svh - 46px)}
+.scena img{height:min(74svh,46vw)}.scena figcaption{position:static;margin:0;border-radius:0;font-size:.88rem}
+html .sysuw label{font-size:.84rem;line-height:1.2;display:block}html .syskala{height:1.15em;font-size:.74rem}
+/* widok 3D z lewej, czas i pory roku z prawej */
+html .sylewa{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,40%);grid-template-rows:auto auto 1fr;gap:0 1rem;align-items:start}html .sylewa .syscena{grid-row:1/4}html .syplotno{height:calc(100svh - 134px);min-height:190px}
+html .syczas{grid-template-columns:auto minmax(0,1fr);gap:.3rem .7rem;padding:0}html .syrok{margin-top:.5rem;padding-top:.5rem}html .sygraj{width:46px;height:46px}html .sygraj svg{width:22px;height:22px}html .syskok{grid-column:1/-1;gap:.35rem}html .syskok button{flex:1;padding:.2rem .3rem;text-align:center;font-size:.86rem;min-height:40px}html .sysuw input{height:26px}html .syskala.mies{font-size:.7rem}html .syskala.mies span:nth-child(even){visibility:hidden}html .syw8{display:none}
+html .syautob svg{width:18px;height:18px}html .syautob{white-space:nowrap}html .sytempo span{display:none}html .syauto{padding:.4rem 0 0;gap:.4rem}html .syautob{width:100%;min-height:40px;padding:.2rem .5rem;font-size:.8rem;justify-content:center}html .sytempo{width:100%;flex-wrap:nowrap}html .sytempo button{flex:1;padding:.2rem;text-align:center;font-size:.86rem;min-height:40px}
+html .o3plotno{height:calc(100svh - 76px)}
+.domy4.trzy{grid-template-columns:repeat(2,minmax(0,1fr))}
+.arkusz{max-height:100svh;border-radius:0;margin:auto;padding-left:calc(1.4rem + env(safe-area-inset-left,0px))}#lupa{width:100vw;max-width:100vw;height:100svh;max-height:100svh;border-radius:0}.lg{height:50px}.li{height:calc(100svh - 50px)}
+}
+.tw.szeroka::before{content:"Przesuńcie tabelę w bok →";display:block;position:sticky;left:0;width:fit-content;font-size:.86rem;color:var(--cichy);padding:.2rem 0 .4rem}
+@media(max-width:700px){.tw.szeroka tr>:first-child{position:sticky;left:0;z-index:1;background:var(--tlo);min-width:7.2rem;max-width:7.6rem;font-size:.86rem;padding-left:0;box-shadow:1px 0 0 var(--linia);overflow-wrap:break-word}}

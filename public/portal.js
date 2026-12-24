@@ -39,3 +39,5 @@
     const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { l.forEach(a => a.classList.remove('tu')); const a = m.get(e.target); a.classList.add('tu'); if (innerWidth <= 1020) a.parentNode.scrollTo({ left: a.offsetLeft - 60 }); } }, { rootMargin: '-140px 0px -65% 0px' }); m.forEach((_, s) => s && io.observe(s)); };
   portalStrona();
 })();
+// tabele szersze niż ekran: podpowiedź o przesuwaniu i zamrożona pierwsza kolumna (telefon.css)
+(() => { const f = () => document.querySelectorAll('.tw').forEach(t => { t.classList.remove('szeroka'); t.classList.toggle('szeroka', t.scrollWidth > t.clientWidth + 4); }); addEventListener('load', f); addEventListener('resize', f); })();

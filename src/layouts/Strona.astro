@@ -1,5 +1,6 @@
 ---
 import '../styles/portal.css';
+import '../styles/telefon.css';
 import { MENU, WERSJA, DATA } from '../data/portal.js';
 import { fragment } from '../lib/tresc.js';
 const { tytul, opis = '', start = false } = Astro.props;
@@ -11,7 +12,7 @@ const ik = { start: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', domy: 'M3 20V10l6-5 6 5v10z
 <!doctype html>
 <html lang="pl" data-theme="light">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{start ? 'Dom w Garwolinie' : `${tytul} · Dom w Garwolinie`}</title>
 <meta name="description" content={opis}><meta name="robots" content="noindex, nofollow"><meta name="author" content="Piotr Wiśniewski">
 <meta name="theme-color" content="#143a33">
