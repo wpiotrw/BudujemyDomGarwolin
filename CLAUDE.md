@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 5.0 z 27.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 5.1 z 27.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -23,12 +23,15 @@
 - Dane domów: tylko w `wizualizacje/houses_data.py`; `python3 tools/dane.py` tworzy `rzuty.json` i `slonce-domy.json` oraz sprawdza sumy powierzchni.
 - Nowy dom: wpis w `houses_data.py`, wpis w `DOMY` (`src/data/portal.js`), kolumna w tabelach `domy-tabela-ph.html` i `zgodnosc-ph.html`, rendery `nowe_<dom>_A_lot|A_ulica|A_ogrod|C_lot`, modele (`tools/modele.sh`).
 - Podpisy na `locator.jpg`, `gesut_media.jpg` i `teren.jpg`: `python3 tools/poprawki_map.py` (podkłady w `wizualizacje/podklady/`), potem usunąć `public/img/<nazwa>-*` i `node tools/obrazy.mjs`. Napisy muszą mieścić się w ramce rysunku.
+- Wersje domu: wpis w `DOMY` z polem `wg` (id domu głównego) i `wer` (nazwa na przycisku); nie ma ich w menu ani na kartach, są na stronie domu, w spacerze i symulatorze (`FIRMYW`). Dane w `houses_data.py`: `_garaz()`.
+- Projekty gotowe (ARCHON+, Extradom): tabele `domy-tabela-gp.html` i `zgodnosc-gp.html`.
+- Tekstury i modele roślin do renderów: `wizualizacje/get.py` (Poly Haven) i ambientCG `https://ambientcg.com/get?file=<nazwa>_1K-JPG.zip` do `/home/claude/r3d/tex/`; Blender: `pip install bpy`.
 - Domy P.Homes: własne rysunki, bez kopiowania kart budynków (prawa producenta).
 
 ## Spacer po domu (/spacer/)
 - Dane ręczne (drzwi, role pokoi, kuchnie, salony): `src/skrypty/wnetrze/dane.js`; ściany: `bryla.js`; modele mebli: `meble.js`; scena: `scena.js`; okno: `spacer.js`.
 - Kolejność po zmianie danych lub mebli: `node tools/spacer/ustaw.mjs` (musi dać „uwag: 0”) → `gcc -O3 -march=native -ffast-math -fopenmp tools/spacer/swiatlo.c -o /tmp/swiatlo -lm` → `node tools/spacer/swiatlo.mjs 90` (ok. 2 min na dom) → `npm run build` → `python3 tools/spacer/zdjecia.py` (zdjęcia do `obrazy/`) → `python3 tools/spacer/test.py KATALOG p1 [komputer|pion|poziom]` → usunąć `public/img/spacer_*` i `node tools/obrazy.mjs`. Plik światła musi mieć tyle punktów, ile geometria; inaczej konsola pokaże „swiatlo nie pasuje”.
-- Drzwi: FLiXHOME, Vizja i Abakon mają drzwi przyjęte z układu pomieszczeń (`zr: 'uklad'`), pozostałe z rzutów producentów.
+- Drzwi wszystkich domów są z rzutów producentów. Wyjątki: przejście z garażu w Padiglione 4 (`zr: 'garaz'`) i garaże przy Domu w alokazjach (`dolaczony`, `osobny`) to nasza propozycja. `osobno` w `dane.js` = garaż bez połączenia z domem.
 - Role pokoi nazywać ogólnie (pokój ucznia, pokój małego dziecka), bez informacji o rodzinie.
 
 ## Symulator nasłonecznienia (/slonce/)
@@ -56,3 +59,4 @@
 | 23.12.2026 | 4.1: „Wróć” i ścieżka na każdej podstronie, menu domów wg producentów (`FIRMY`), poprawione podpisy na trzech rysunkach. |
 | 24.12.2026 | 4.2: nowy układ na telefon i tablet (`telefon.css`, `tools/test_mobile.py`), długość podziałek na trzech mapach. |
 | 27.12.2026 | 5.0: spacer po wszystkich domach (`src/skrypty/wnetrze/`, `tools/spacer/`), galerie wnętrz, kąt dachu Padiglione 4 wg producenta 30°. |
+| 27.12.2026 | 5.1: Dom w alokazjach (3 wersje garażu), Domena 124 A, nowy obrys i dach 30° Padiglione 4, drzwi FLiXHOME i Vizji z rzutów, ceny Abakon i Vizja. |

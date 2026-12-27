@@ -130,3 +130,4 @@ table.karty thead{display:none}table.karty tr{display:block;padding:1rem 0;borde
 .spst{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4rem 2.4rem;align-items:center}.spst>a img{display:block;width:100%;height:auto;border-radius:var(--r)}
 @media(max-width:700px){.wngal,.spst{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.wngal img{transition:none}}
+.wers{display:inline-flex;flex-wrap:wrap;margin-top:.8rem}.wers a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1rem;text-decoration:none;color:var(--tekst);border-radius:99px}.wers a:hover{background:var(--tlo2);color:var(--link)}.wers a[aria-current]{background:var(--ziel,#163a32);color:#fff;font-weight:600}@media(max-width:480px){.wers{flex-wrap:nowrap}.wers a{padding:.3rem .65rem;font-size:.9rem;white-space:nowrap}}

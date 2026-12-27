@@ -2,7 +2,7 @@
 import json,os,sys
 K=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,K+'/wizualizacje')
 from houses_data import HOUSES
-rz={}; sl={}; SUMY=dict(sg1=144.62,abakon=None,flix=122.73,vizja=126.89,p1=174.58,p2=193.15,p13=151.68,p14=119.14,p21=174.16)
+rz={}; sl={}; SUMY=dict(sg1=144.62,abakon=161.45,flix=122.73,vizja=126.89,p1=174.58,p2=193.15,p13=151.68,p14=119.14,p21=174.16,alok=143.6,alokg=175.79,alokw=174.92,domena=166.99)
 for k,h in HOUSES.items():
     R=[]; ost=None
     for n,a,x0,y0,x1,y1,z in h['rooms']:
@@ -18,5 +18,5 @@ for k,h in HOUSES.items():
         if r['type']=='hip': d.append([*r['rect'],r['eave'],r['pitch'],r['ov']])
         if r['type']=='gable': d.append([*r['rect'],r['eave'],r['pitch'],r['ov'],r['axis']])
         if r['type']=='slab': d.append([*r['rect'],r['z'],r['th'],0,'f'])
-    sl[k]=dict(W=h['W'],D=h['D'],s=[[w['h'],w['poly']] for w in h['walls']],d=d,o=[[o['face'],o['val'],o['a'],o['b'],o['sill'],o['h'],{'garagewood':'garage'}.get(o['kind'],o['kind']),o['out']] for o in ot],t=[h['rear_terrace'],h['side_terrace']],c=h.get('covered'),n=h.get('posts') or [],w=h['entrance'],p=R,**({'tn':h['terrace_names']} if 'terrace_names' in h else {}))
+    sl[k]=dict(W=h['W'],D=h['D'],s=[[w['h'],w['poly']] for w in h['walls']],d=d,o=[[o['face'],o['val'],o['a'],o['b'],o['sill'],o['h'],{'garagewood':'garage'}.get(o['kind'],o['kind']),o['out']] for o in ot],t=[h['rear_terrace'],h['side_terrace']],c=h.get('covered'),n=h.get('posts') or [],w=h['entrance'],p=R,**({'mx':3} if k=='alokw' else {}),**({'tn':h['terrace_names']} if 'terrace_names' in h else {}))
 for f,o in(('rzuty',rz),('slonce-domy',sl)): json.dump(o,open(f'{K}/src/data/{f}.json','w'),ensure_ascii=False,separators=(',',':'))

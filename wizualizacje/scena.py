@@ -9,7 +9,8 @@ h=HOUSES[hk]; HW,HD=h['W'],h['D']
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; root=sc.collection
 PW,PD=30.5,36.0
-HX=lambda x:4.0+HW-x            # x projektu -> X sceny (odbicie lustrzane jak na stronie, wariant A)
+OX=3.0 if hk=='alokw' else 4.0  # osobny garaz bez okien od granicy moze stac 3 m od niej
+HX=lambda x:OX+HW-x            # x projektu -> X sceny (odbicie lustrzane jak na stronie, wariant A)
 HY=lambda y:6+HD-y
 # ---------- materialy
 def new(n,col=(.8,.8,.8),r=.6,m=0,em=None,es=0):
@@ -105,8 +106,8 @@ def light(p,e,c=(1,.62,.30),r=.06):
     l=bpy.data.lights.new('p','POINT'); l.energy=e; l.color=c; l.shadow_soft_size=r; o=bpy.data.objects.new('p',l); o.location=p; root.objects.link(o)
 # ---------- dom
 PZ=.30; T=.36
-X0,X1,Y0,Y1=4.0,4.0+HW,6.0,6.0+HD
-PH=hk[0]=='p'; GAR=h['garage_door'] is not None
+X0,X1,Y0,Y1=OX,OX+HW,6.0,6.0+HD
+PH=hk[0]=='p' or hk=='abakon' or hk[:4]=='alok' or hk=='domena'; GAR=h['garage_door'] is not None
 ENT=h['entrance']; g0,g1,gy=h['garage_door'] or (12.2,14.8,10.0); DX=HX(ENT[0]); DY=HY(ENT[1])
 def bxg(face,val,out,a,b,z0,z1,n0,n1,m,bev=0):
     if face=='y': return box(HX(a),HX(b),HY(val+out*n0),HY(val+out*n1),z0+PZ,z1+PZ,m,bev)
@@ -210,7 +211,7 @@ def gable(rect,eave,pitch,ov,axis):
 if PH:
     for r_ in h['rooms']: box(HX(r_[2]+.05),HX(r_[4]-.05),HY(r_[3]+.05),HY(r_[5]-.05),PZ-.02,PZ,'path')
     for R in h['roofs']:
-        if R['type']=='hip': g_=hip(R['rect'],R['eave'],R['pitch'],R['ov']); eaves(R['rect'],R['eave'],R['ov']); RT=max(RT,g_[5])
+        if R['type']=='hip': g_=hip(R['rect'],R['eave'],R['pitch'],R['ov']); eaves(R.get('er',R['rect']),R['eave'],R['ov']); RT=max(RT,g_[5])
         elif R['type']=='gable': RT=max(RT,gable(R['rect'],R['eave'],R['pitch'],R['ov'],R['axis']))
         else:
             x0,y0,x1,y1=R['rect']; box(HX(x0),HX(x1),HY(y0),HY(y1),R['z']+PZ,R['z']+R['th']+PZ,'plaster'); box(HX(x0)+.03,HX(x1)-.03,HY(y0)-.03,HY(y1)+.03,R['z']+R['th']+PZ,R['z']+R['th']+PZ+.06,'dark') if False else None
@@ -229,19 +230,8 @@ elif hk=='sg1':
     px,py=h['posts'][0]; box(HX(px-.02),HX(px+.26),HY(py-.02),HY(py+.26),0,3.04+PZ,'plaster')
     for x,y in((X1-.12,Y0-.07),(HX(12.9),Y0-.07)): pipe(x,y,3.2)
     box(HX(4.83),HX(7.06),HY(12.16),HY(11.0),0,.27,'conc'); 
-else:
-    g_=hip((7.05,0,13.55,13.4),2.9,38,.5); g2=hip((0,4.7,13.55,12.8),2.9,38,.5); RT=max(g_[5],g2[5]); ez=2.9+PZ
-    A0,A1=HX(13.55+.5),HX(7.05-.5); Bf,Bb=HY(13.4+.5),HY(-.5); C1=HX(-.5); Cf,Cb=HY(12.8+.5),HY(4.7-.5)
-    box(A0,A1,Bf,Bb,ez-.03,ez-.005,'white'); box(A1,C1,Cf,Cb,ez-.03,ez-.006,'white')
-    for p,q in(((A0,Bf),(A1,Bf)),((A0,Bf),(A0,Bb)),((A0,Bb),(A1,Bb)),((A1,Cb),(A1,Bb)),((A1,Bf),(A1,Cf)),((A1,Cf),(C1,Cf)),((C1,Cf),(C1,Cb)),((A1,Cb),(C1,Cb))):
-        box(p[0]-.02,q[0]+.02,p[1]-.02,q[1]+.02,ez-.2,ez+.02,'dark'); cyl((*p,ez-.04),(*q,ez-.04),.075,'dark')
-    x0,x1,y0,y1=HX(13.55),HX(7.95),HY(19.45),HY(13.4)
-    for q in((x0-.04,x1+.04,y0-.04,y0+.3),(x0-.04,x0+.3,y0,y1),(x1-.3,x1+.04,y0,y1)): box(*q,2.99+PZ,3.32+PZ,'plaster')
-    for q in((x0-.07,x1+.07,y0-.07,y0+.33),(x0-.07,x0+.33,y0,y1),(x1-.33,x1+.07,y0,y1)): box(*q,3.32+PZ,3.37+PZ,'dark')
-    box(x0+.2,x1-.2,y0+.2,y1,3.0+PZ,3.1+PZ,'dark')
-    for x,y in((HX(.1),HY(12.88)),(HX(.1),HY(4.6)),(HX(13.45),HY(-.08))): pipe(x,y,ez-.1)
-cx,cy={'flix':(HX(11),HY(3.2)),'vizja':(HX(8.6),HY(4.2)),'sg1':(HX(10.5),HY(5)),'abakon':(HX(11.2),HY(5.0)),'p1':(HX(5.6),HY(6.4)),'p2':(HX(5.6),HY(10.4)),'p13':(HX(4.6),HY(2.7)),'p14':(HX(15.3),HY(5.4)),'p21':(HX(13.9),HY(2.6))}[hk]
-box(cx-.3,cx+.3,cy-.3,cy+.3,RT-1.8,RT+.45,'plaster',.01); box(cx-.38,cx+.38,cy-.38,cy+.38,RT+.45,RT+.53,'dark')
+cx,cy={'flix':(HX(11),HY(3.2)),'vizja':(HX(8.6),HY(4.2)),'sg1':(HX(10.5),HY(5)),'abakon':(HX(6.9),HY(8.6)),'alok':(HX(5.4),HY(12.7)),'alokg':(HX(5.4),HY(12.7)),'domena':(HX(6.9),HY(4.6)),'alokw':(HX(5.4),HY(12.7)),'p1':(HX(5.6),HY(6.4)),'p2':(HX(5.6),HY(10.4)),'p13':(HX(4.6),HY(2.7)),'p14':(HX(15.3),HY(5.4)),'p21':(HX(13.9),HY(2.6))}[hk]
+box(cx-.3,cx+.3,cy-.3,cy+.3,RT-2.4,RT+.45,'plaster',.01); box(cx-.38,cx+.38,cy-.38,cy+.38,RT+.45,RT+.53,'dark')
 box(DX-1.1,DX+1.1,DY-1.3,DY,0,.16,'conc',.02); box(DX-.9,DX+.9,DY-.9,DY+.05,.16,.29,'conc',.02)
 def wl(x,y): box(x-.05,x+.05,y-.12,y,1.95,2.2,'dark'); box(x-.04,x+.04,y-.14,y-.05,1.92,1.95,'lamp'); light((x,y-.25,2.0),14)
 dw=next(o for o in h['openings'] if o['kind']=='door')
@@ -399,6 +389,7 @@ free=X1+3.6
 if BD: WX0,DRX1,WX1=0,0,PW
 TR=[('g',26.6,4.4,1.05),('p',max(free+2.2,26.2),min(Y1+4.5,24),1.1),('r',23.6,28.0,.95),('g',27.2,29.8,1.15),('g2',2.4,25.6 if hk!='abakon' else 28.2,.85)]
 if WX0-DRX1>3: TR.append(('g2',(DRX1+WX0)/2,1.95,.48))
+if hk[:4]=='alok': TR=[(t,x,y,q) if x<PW-1.5 else (t,16.8,33.6,.9) for t,x,y,q in TR]; TR[0]=('g',28.0,3.0,.7)
 if PW-WX1>12: TR.append(('p',WX1+2.6,2.9,.45))
 ab=hk=='abakon'
 if var=='B': TR=[('g',26.8,4.2,1.0),('r',23.8,28.0,.95),('g',27.2,29.8,1.1),('g2',3.4,27.5,.9)]+([('p',3.6,20.5,.95)] if ab else [('p',26.6,15.5,1.1)])

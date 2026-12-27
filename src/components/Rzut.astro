@@ -19,4 +19,4 @@ const uz = Object.keys(ST).filter(z => h.p.some(q => q.z === z));
   <ul>{h.p.map((q, i) => <li><button data-p={i} aria-pressed="false" data-st={ST[q.z]}><i class={`z-${q.z}`}></i><span>{q.nr.replace(/^[01]\./, '')}. {q.n}</span><b>{q.m2} m²</b></button></li>)}<li class="suma"><span>Razem pomieszczenia</span><b>{suma} m²</b></li></ul>
   <p class="uwaga">{uz.map(z => <span class="leg"><i class={`z-${z}`}></i>{ST[z]}</span>)}</p></div>
 </div>
-<p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta. Układ ścian odtworzono z rzutów, więc położenie ścianek działowych jest przybliżone.</p>
+<p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta{d.wg && ', a garaż to nasza propozycja z powierzchnią z rysunku'}. Układ ścian odtworzono z rzutów, więc położenie ścianek działowych jest przybliżone.</p>

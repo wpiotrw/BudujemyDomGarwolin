@@ -1,13 +1,13 @@
 ---
 import Strona from '../layouts/Strona.astro';
-import { DOMY, FIRMY } from '../data/portal.js';
+import { DOMY, FIRMYW } from '../data/portal.js';
 import { WN } from '../skrypty/wnetrze/dane.js';
 import '../styles/spacer.css';
 ---
-<Strona tytul="Spacer po domu" opis="Wirtualny spacer po dziewięciu domach: umeblowane pokoje, kuchnia, łazienki, garderoby, spiżarnia i garaż.">
+<Strona tytul="Spacer po domu" opis="Wirtualny spacer po jedenastu domach: umeblowane pokoje, kuchnia, łazienki, garderoby, spiżarnia i garaż.">
 <div class="szer sp" data-spacer>
   <div class="synag"><h1>Spacer po domu</h1><p>Wejdźcie do środka i obejrzyjcie każde pomieszczenie, od drzwi wejściowych po garaż. Meble są przykładowe, a wymiary pomieszczeń pochodzą z rzutów producentów.</p></div>
-  <label class="spdom">Dom<select data-spdom>{FIRMY.map(([f, l]) => <optgroup label={f}>{l.map(d => <option value={d.id} data-slug={d.slug} data-zr={WN[d.id].zr}>{d.nazwa}</option>)}</optgroup>)}</select></label>
+  <label class="spdom">Dom<select data-spdom>{FIRMYW.map(([f, l]) => <optgroup label={f}>{l.map(d => <option value={d.id} data-slug={d.slug} data-zr={WN[d.id].zr}>{d.nazwa}</option>)}</optgroup>)}</select></label>
   <div class="spgl">
     <div class="spokno" data-okno>
       <div class="spplotno" tabindex="-1"></div>
@@ -35,8 +35,8 @@ import '../styles/spacer.css';
 <script>
 const R = document.querySelector('[data-spacer]'), $ = s => R.querySelector(s), $$ = s => [...R.querySelectorAll(s)], sel = $('[data-spdom]'); let S = null, DANE, U, mapa, nr = 0;
 const chce = new URLSearchParams(location.search).get('dom'); if (chce && [...sel.options].some(o => o.value === chce)) sel.value = chce;
-const ZR = { rzut: 'Ściany, okna i drzwi odtworzono z rzutu producenta.', uklad: 'Ściany i okna odtworzono z rzutu producenta. Położenie drzwi wewnętrznych przyjęto z układu pomieszczeń, więc sprawdźcie je na rzucie w ofercie.' };
-const opis = () => { const o = sel.selectedOptions[0]; $('[data-zr]').textContent = ZR[o.dataset.zr]; $('[data-strona]').href = `/domy/${o.dataset.slug}/`; $('[data-slonce]').href = `/slonce/?dom=${o.value}`; $('[data-okladka]').src = `/img/spacer_${o.value}_salon-1280.webp`; history.replaceState(null, '', `?dom=${o.value}`); };
+const ZR = { rzut: 'Ściany, okna i drzwi odtworzono z rzutu producenta.', dolaczony: 'Ściany, okna i drzwi domu odtworzono z rzutu projektu. Garaż to nasza propozycja: do domu wchodzi się z niego przez kotłownię i pralnię.', osobny: 'Ściany, okna i drzwi domu odtworzono z rzutu projektu. Osobny garaż to nasza propozycja. Nie łączy się z domem, więc wejdźcie do niego z listy pomieszczeń albo z planu.', garaz: 'Ściany, okna i drzwi odtworzono z rzutu producenta. Przejście z garażu do pomieszczenia gospodarczego dodaliśmy sami, bo na rzucie go nie ma.' };
+const opis = () => { const o = sel.selectedOptions[0]; $('p[data-zr]').textContent = ZR[o.dataset.zr]; $('[data-strona]').href = `/domy/${o.dataset.slug}/`; $('[data-slonce]').href = `/slonce/?dom=${o.value}`; $('[data-okladka]').src = `/img/spacer_${o.value}_salon-1280.webp`; history.replaceState(null, '', `?dom=${o.value}`); };
 const nk = s => s.replace(/^0\./, '');
 function rysMapa(dom, id) { const H = DANE[id], K = { d: '#f3dfb8', n: '#cfdcea', l: '#cfe6e4', k: '#e4e1da', g: '#e8d9e4', t: '#dcdccd', gar: '#d3d6d8' }; let s = ''; dom.pok.forEach((p, i) => { s += `<g class="mp" data-p="${i}" tabindex="-1">` + p.r.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="${K[p.z]}"/>`).join('') + '</g>'; }); let w = ''; for (let j = 0; j < dom.ny; j++) { let a = -1; for (let i = 0; i <= dom.nx; i++) { const c = i < dom.nx && dom.C[j * dom.nx + i] === 1; if (c && a < 0) a = i; if (!c && a >= 0) { w += `M${dom.xs[a].toFixed(2)} ${dom.ys[j].toFixed(2)}H${dom.xs[i].toFixed(2)}V${(dom.ys[j + 1] + .01).toFixed(2)}H${dom.xs[a].toFixed(2)}z`; a = -1; } } }
   const etyk = dom.pok.map(p => { const q = [...p.r].sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0]; return `<text x="${(q[0] + q[2]) / 2}" y="${(q[1] + q[3]) / 2 + .2}">${nk(p.nr)}</text>`; }).join('');

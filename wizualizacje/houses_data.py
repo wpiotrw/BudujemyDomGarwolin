@@ -47,44 +47,34 @@ HOUSES['sg1'] = dict(
 )
 
 # ------------------------------------------------------------------ Abakon Padiglione 4 (rotated so that front = +y)
-# original plan (x right, y down): front (entrance + garage) on +x side. Conversion: x' = 13.55 - y, y' = x
-def _ab(x0, y0, x1, y1):
-    xs = sorted([13.55-y0, 13.55-y1]); return (xs[0], x0, xs[1], x1)
-_ab_rooms_old = [('1.1 Wiatrołap', '4,62', 10.9, 5.6, 12.8, 7.8, 'k'), ('1.2 Spiżarnia', '2,10', 11.0, 7.8, 12.8, 8.9, 'g'),
-                 ('1.3 Kuchnia', '7,98', 10.4, 8.9, 12.8, 12.4, 'd'), ('1.4 Salon + jadalnia', '28,10', 4.7, 6.5, 10.4, 13.55, 'd'),
-                 ('1.5 Łazienka', '2,99', 7.0, 4.6, 8.6, 6.5, 'l'), ('1.6 Łazienka z pralnią', '9,74', 3.5, 4.6, 7.0, 6.5, 'l'),
-                 ('1.7 Sypialnia', '10,80', 0, 3.6, 3.5, 6.5, 'n'), ('1.8 Garderoba', '7,56', 0, 0, 2.35, 3.6, 'g'),
-                 ('1.9 Sypialnia', '12,24', 2.35, 0, 5.9, 3.6, 'n'), ('1.10 Sypialnia', '12,05', 5.9, 0, 9.4, 3.6, 'n'),
-                 ('1.11 Sypialnia', '13,14', 9.4, 0, 13.4, 3.6, 'n'), ('1.12 Pom. gosp.', '5,00', 10.9, 3.6, 13.4, 5.6, 't'),
-                 ('1.13 Komunikacja', '11,40', 3.5, 3.6, 10.9, 4.6, 'k'), ('1.13 Komunikacja', '', 8.6, 4.6, 10.9, 6.5, 'k'),
-                 ('1.14 Garaż (opcja)', '33,73', 13.4, 0, 19.45, 5.6, 'gar')]
+# rzut producenta (oferta 1.11.2026) przeliczony: x = 13.55 - odleglosc od sciany sypialni, y = odleglosc od szczytu garderoby
 HOUSES['abakon'] = dict(
     key='abakon', name='Padiglione 4', maker='Abakon BD (abakon.com)',
-    url='https://www.abakon.com/wp-content/uploads/2026/04/PL-oferta-uproszczona-Abakon-Padiglione-4-2026.04.pdf',
+    url='https://abakon.com/projekty/abakon-padiglione-4/',
     use='127,72 m² (+ garaż 33,73 m²)', build='152,47 m²', dims='13,40 × 13,55 m + garaż 6,05 m',
-    roof='czterospadowy (dom w kształcie litery L), garaż z dachem płaskim', ridge='6,24 m', eaveh='ok. 2,9 m (szac.)',
-    price='450 997,20 zł brutto (zakres oferty uproszczonej, 8% VAT) – oferta nie obejmuje garażu',
+    roof='czterospadowy 30° (dom w kształcie litery L), garaż z dachem płaskim', ridge='6,24 m', eaveh='ok. 3,1 m (z wysokości kalenicy)',
+    price='465 825,60 zł brutto (431 320 zł netto + 8% VAT, oferta uproszczona z 1.11.2026) – oferta nie obejmuje garażu',
     garage='dobudowany do bryły, z płaskim dachem; w ofercie jako opcja (21 m² lub 36 m²)',
-    terrace='brak tarasu na rzucie – jest naturalne miejsce w narożu „L” przy salonie (wyjścia z salonu na dwie strony)',
-    W=13.55, D=19.45,
-    walls=[dict(poly=rect(7.05, 0, 13.55, 13.4), h=2.9), dict(poly=rect(0, 4.7, 7.05, 12.8), h=2.9),
-           dict(poly=rect(7.95, 13.4, 13.55, 19.45), h=3.0)],
-    roofs=[dict(type='hip', rect=(7.05, 0, 13.55, 13.4), eave=2.9, pitch=38, ov=0.5),
-           dict(type='hip', rect=(0, 4.7, 7.05, 12.8), eave=2.9, pitch=38, ov=0.5),
-           dict(type='flat', rect=(7.95, 13.4, 13.55, 19.45), h=3.0)],
+    terrace='brak tarasu na rzucie – jest naturalne miejsce w narożu „L” przy salonie',
+    W=13.55, D=19.46,
+    walls=[dict(poly=[(5.51, 0), (13.55, 0), (13.55, 13.4), (7.10, 13.4), (7.10, 13.0), (4.31, 13.0), (4.31, 13.4), (.53, 13.4), (.53, 10.5), (0, 10.5), (0, 7.85), (.53, 7.85), (.53, 4.54), (5.51, 4.54)], h=3.07),
+           dict(poly=rect(7.27, 13.4, 13.38, 19.46), h=2.95)],
+    roofs=[dict(type='hip', rect=(5.51, 0, 13.55, 13.4), eave=3.07, pitch=30, ov=.55), dict(type='hip', rect=(.53, 4.54, 13.52, 13.37), eave=3.07, pitch=30, ov=.55),
+           dict(type='slab', rect=(7.27, 13.4, 13.38, 19.46), z=2.95, th=.4)],
     posts=[], covered=None,
-    openings=[O('y', 12.8, 2.15, 3.55, 0.9, 1.4, 'win', 1), O('y', 12.8, 5.75, 6.75, 0, 2.1, 'door', 1),
-              O('y', 12.8, 4.9, 5.6, 0, 2.9, 'wood', 1),
-              O('x', 0, 6.0, 9.0, 0, 2.3, 'hs', -1), O('x', 0, 10.0, 11.5, 0.9, 1.4, 'win', -1),
-              O('y', 4.7, 0.75, 2.75, 0, 2.3, 'hs', -1), O('y', 4.7, 3.05, 5.05, 0.9, 1.4, 'win', -1),
-              O('y', 0, 9.15, 10.55, 0.9, 1.4, 'win', -1), O('x', 7.05, 1.5, 3.0, 0.9, 1.4, 'win', -1),
-              O('x', 13.55, 3.5, 4.7, 0.9, 1.4, 'win', 1), O('x', 13.55, 7.05, 8.25, 0.9, 1.4, 'win', 1),
-              O('x', 13.55, 10.8, 12.0, 0.9, 1.4, 'win', 1), O('x', 13.55, 0.8, 1.6, 1.5, 0.6, 'win', 1),
-              O('y', 19.45, 9.25, 12.25, 0, 2.3, 'garagewood', 1)],
-    rooms=[(n, a, *_ab(x0, y0, x1, y1), z) for (n, a, x0, y0, x1, y1, z) in _ab_rooms_old],
-    entrance=(6.25, 12.8), garage_door=(9.25, 12.25, 19.45),
-    tech_entry=(13.55, 14.6), tech_room=(8.95, 12.2), hp=(14.25, 12.4), sewer=(13.55, 9.2), wallbox=(13.3, 17.5),
-    rear_terrace=(0, 1.2, 7.05, 4.7), side_terrace=(-3.6, 5.2, 0, 10.6),
+    openings=[O('y', 13.4, 1.5, 3.3, .9, 1.4, 'win', 1), O('y', 13.0, 5.85, 6.75, 0, 2.1, 'door', 1), O('y', 13.0, 4.45, 5.75, 0, 2.9, 'wood', 1),
+              O('x', 0, 8.4, 10.2, .45, 1.85, 'win', -1), O('y', 4.54, 2.02, 5.02, 0, 2.3, 'hs', -1), O('x', 5.51, .94, 2.74, .9, 1.4, 'win', -1), O('x', 5.51, 3.84, 4.44, 1.2, 1.1, 'win', -1),
+              O('x', 13.55, 1.1, 1.7, .9, 1.4, 'win', 1), O('x', 13.55, 3.35, 5.15, .9, 1.4, 'win', 1), O('x', 13.55, 6.8, 8.6, .9, 1.4, 'win', 1), O('x', 13.55, 10.35, 12.15, .9, 1.4, 'win', 1),
+              O('y', 19.46, 7.85, 12.8, 0, 2.3, 'garagewood', 1)],
+    rooms=[('1.1 Wiatrołap', '4,62', 5.13, 10.5, 7.40, 13.0, 'k'), ('1.2 Spiżarnia', '2,10', 4.03, 10.5, 5.13, 13.0, 'g'), ('1.3 Kuchnia', '7,98', .53, 10.5, 4.03, 13.4, 'd'),
+           ('1.4 Salon + jadalnia', '28,10', .53, 4.54, 5.80, 10.5, 'd'), ('1.4 Salon + jadalnia', '', 0, 7.85, .53, 10.5, 'd'),
+           ('1.5 Łazienka', '2,99', 5.80, 7.79, 8.21, 9.20, 'l'), ('1.6 Łazienka z pralnią', '9,74', 5.80, 3.37, 8.21, 7.79, 'l'), ('1.6 Łazienka z pralnią', '', 5.51, 3.37, 5.80, 4.54, 'l'),
+           ('1.7 Sypialnia', '10,80', 5.51, 0, 9.53, 3.37, 'n'), ('1.8 Garderoba', '7,56', 9.53, 0, 13.55, 2.50, 'g'), ('1.9 Sypialnia', '12,24', 9.53, 2.50, 13.55, 6.0, 'n'),
+           ('1.10 Sypialnia', '12,05', 9.53, 6.0, 13.55, 9.41, 'n'), ('1.11 Sypialnia', '13,14', 9.53, 9.41, 13.55, 13.4, 'n'), ('1.12 Pom. gosp.', '5,00', 7.40, 10.5, 9.53, 13.4, 't'),
+           ('1.13 Komunikacja', '11,40', 8.21, 3.37, 9.53, 10.5, 'k'), ('1.13 Komunikacja', '', 5.80, 9.20, 8.21, 10.5, 'k'), ('1.14 Garaż (opcja)', '33,73', 7.27, 13.4, 13.38, 19.46, 'gar')],
+    entrance=(6.3, 13.0), garage_door=(7.85, 12.8, 19.46),
+    tech_entry=(13.55, 14.6), tech_room=(8.5, 12.0), hp=(14.25, 12.0), sewer=(13.55, 9.2), wallbox=(13.2, 17.5),
+    rear_terrace=(.55, 1.1, 5.51, 4.54), side_terrace=(-3.6, 5.2, 0, 10.4),
 )
 
 # ------------------------------------------------------------------ FLiXHOME – Dom parterowy 120 (wariant A, P120-A)
@@ -123,7 +113,7 @@ HOUSES['vizja'] = dict(
     url='https://vizjadevelopment.pl/portfolio/dom-parterowy-opcja-3-pokojowa-126m2/',
     use='126,89 m² (z garażem 16,22 m²)', build='ok. 151 m² (obrys 14,45 × 10,45 m)', dims='14,45 × 10,45 m',
     roof='czterospadowy (kąt przyjęty 30° – brak w materiałach)', ridge='—', eaveh='ok. 3,0 m (szac.)',
-    price='SSO 435 000 zł / SSZ 475 000 zł / deweloperski 699 000 zł (projekt + PnB w cenie)',
+    price='SSO 445 000 zł / SSZ 494 000 zł / deweloperski 705 000 zł (projekt + PnB w cenie)',
     garage='w bryle budynku, wspólny dach',
     terrace='brak tarasu na rzucie – salon ma wyjścia do ogrodu i na bok (po 3,0 m); na wizualizacji producenta taras drewniany',
     W=14.45, D=10.45,
@@ -223,3 +213,53 @@ def _p21():
                   U(13.35,9.15,10.05,0,2.35,'hs',-1),U(7.5,4.83,5.93,0,2.13,'hs',1),U(7.5,9.05,9.95,0,2.05,'door',1),V(10.34,13.63,16.63,0,2.35,'hs',-1),U(20.02,11.05,14.05,0,2.35,'hs',-1),V(16.16,9.88,11.33,0,2.35,'hs',1),V(16.16,13.43,16.43,0,2.35,'hs',1),U(0,11.75,14.75,0,2.1,'garage',1)],
         rooms=[(n,a,*RC(*q),z) for n,a,q,z in R], rear_terrace=(5.82, 1.66, 10.34, 8.33), side_terrace=(10.34, -1.4, 16.16, 1.66), terrace_names=['w patio między skrzydłami', 'na tarasie za salonem'], entrance=(9.5, 14.18), garage_door=(11.75, 14.75, 21.68))
 HOUSES['p21'] = _p21()
+
+# ------------------------------------------------------------------ ARCHON+ – Dom w alokazjach (rzut szczegolowy z wymiarami, sprawdzone 27.12.2026)
+HOUSES['alok'] = dict(
+    key='alok', name='Dom w alokazjach', maker='ARCHON+ (archon.pl)', url='https://www.archon.pl/projekty-domow/projekt-dom-w-alokazjach-m97422ebc82e2f',
+    use='143,60 m² (z kotłownią 5,50 m²)', build='194,31 m²', dims='15,00 × 15,90 m', roof='czterospadowy, 30°', ridge='7,09 m',
+    W=15.0, D=15.90, hp=(15.7, 9.0), covered=(0, 4.9, 4.77, 7.1), posts=[(.02, 4.92)],
+    walls=[dict(poly=[(6.9, 0), (15, 0), (15, 14.9), (8.76, 14.9), (8.76, 15.9), (4.77, 15.9), (4.77, 14.9), (0, 14.9), (0, 7.1), (4.77, 7.1), (4.77, 4.9), (6.9, 4.9)], h=3.15)],
+    roofs=[dict(type='hip', rect=(6.9, 0, 15, 14.9), eave=3.15, pitch=30, ov=1.0), dict(type='hip', rect=(0, 4.9, 14.97, 14.87), eave=3.15, pitch=30, ov=1.0)],
+    openings=[O('y', 14.9, .15, 2.45, 0, 2.3, 'hs', 1), O('x', 0, 13.45, 14.75, 0, 2.3, 'hs', -1), O('x', 0, 7.25, 9.55, .8, 1.5, 'win', -1), O('y', 7.1, .15, 1.45, .8, 1.5, 'win', -1), O('y', 7.1, 2.7, 4.5, 0, 2.3, 'hs', -1),
+              O('y', 15.9, 6.5, 8.3, .9, 1.4, 'win', 1), O('y', 15.9, 4.95, 6.35, 0, 2.9, 'wood', 1), O('x', 8.76, 15.02, 15.78, .9, 1.4, 'win', 1), O('y', 14.9, 9.65, 10.65, 0, 2.2, 'door', 1), O('y', 14.9, 9.22, 9.58, .1, 2.1, 'win', 1),
+              O('y', 14.9, 12.65, 14.85, .9, 1.4, 'win', 1), O('x', 15, 13.45, 14.75, .9, 1.4, 'win', 1), O('y', 4.9, 5.25, 6.75, 0, 2.3, 'hs', -1), O('x', 6.9, 3.95, 4.85, 0, 2.3, 'hs', -1), O('x', 6.9, 1.0, 3.3, .8, 1.5, 'win', -1),
+              O('x', 15, .7, 3.0, .8, 1.5, 'win', 1), O('x', 15, 3.85, 4.65, .8, 1.5, 'win', 1), O('x', 15, 7.35, 8.35, 0, 2.3, 'door', 1)],
+    rooms=[('1. Wiatrołap', '4,57', 9.0, 12.1, 11.2, 14.9, 'k'), ('2. Hol', '7,74', 5.1, 10.65, 11.2, 12.1, 'k'), ('3. Kuchnia', '11,11', 5.1, 12.1, 9.0, 14.9, 'd'), ('3. Kuchnia', '', 4.77, 14.9, 8.76, 15.9, 'd'), ('3. Kuchnia', '', 4.77, 14.42, 5.1, 14.9, 'd'),
+           ('4. Salon', '31,89', 0, 7.1, 4.77, 14.9, 'd'), ('4. Salon', '', 4.77, 7.1, 5.1, 14.42, 'd'), ('5. Spiżarnia', '3,02', 5.1, 9.15, 7.6, 10.65, 'g'),
+           ('6. Korytarz', '14,96', 8.27, 3.84, 9.6, 10.65, 'k'), ('6. Korytarz', '', 6.9, 3.84, 8.27, 4.9, 'k'), ('6. Korytarz', '', 9.6, 3.84, 11.9, 5.77, 'k'), ('6. Korytarz', '', 11.9, 3.84, 12.73, 5.23, 'k'), ('6. Korytarz', '', 7.6, 9.15, 8.27, 10.65, 'k'),
+           ('7. Pokój', '10,92', 4.77, 4.9, 8.27, 7.1, 'n'), ('7. Pokój', '', 5.1, 7.1, 8.27, 9.15, 'n'), ('8. Pokój', '11,25', 6.9, 0, 10.88, 3.84, 'n'), ('9. Pokój', '11,10', 10.88, 0, 15, 3.41, 'n'), ('9. Pokój', '', 10.88, 3.41, 12.73, 3.84, 'n'),
+           ('10. Łazienka', '7,01', 12.73, 3.41, 15, 6.87, 'l'), ('10. Łazienka', '', 11.9, 5.23, 12.73, 6.87, 'l'), ('11. Pralnia', '5,39', 9.6, 5.77, 11.9, 8.6, 't'), ('12. Kotłownia', '5,50', 11.9, 6.87, 15, 9.2, 't'),
+           ('13. Łazienka', '3,84', 9.6, 8.6, 11.9, 10.65, 'l'), ('14. Garderoba', '3,34', 11.9, 9.2, 15, 10.65, 'g'), ('15. Pokój', '11,96', 11.2, 10.65, 15, 14.9, 'n')],
+    rear_terrace=(.3, 2.3, 6.9, 7.1), side_terrace=(-1.8, 7.1, 0, 9.6), entrance=(10.15, 14.9), garage_door=None)
+
+
+# Wersje z garazem – nasza propozycja, nie projekt ARCHON+
+import copy
+def _garaz(key, name, g, dach, op, room, **kw):
+    h = copy.deepcopy(HOUSES['alok']); h.update(key=key, name=name, **kw)
+    h['walls'].append(dict(poly=rect(*g), h=3.15 if key == 'alokg' else 2.75)); h['roofs'].append(dach); h['openings'] += op; h['rooms'].append(room); HOUSES[key] = h
+_garaz('alokg', 'Dom w alokazjach z garażem', (15, 5.7, 21, 12.4), GR(12.1, 5.7, 21, 12.4, 3.15, 30, .5, 'x'),
+       [O('y', 12.4, 15.55, 20.45, 0, 2.3, 'garage', 1), O('x', 21, 8.2, 9.9, 1.3, .8, 'win', 1)], ('16. Garaż', '32,19', 15, 5.7, 21, 12.4, 'gar'),
+       W=21.0, dims='15,00 × 15,90 m, z garażem 21,00 × 15,90 m', garage_door=(15.55, 20.45, 12.4), hp=(17.5, 5.0))
+HOUSES['alokg']['openings'] = [o for o in HOUSES['alokg']['openings'] if not (o['kind'] == 'door' and o['face'] == 'x')]
+_garaz('alokw', 'Dom w alokazjach z osobnym garażem', (17.2, 5.2, 23.5, 11.9), dict(type='hip', rect=(17.2, 5.2, 23.5, 11.9), eave=2.75, pitch=30, ov=.5),
+       [O('y', 11.9, 17.9, 22.8, 0, 2.3, 'garage', 1), O('x', 17.2, 7.35, 8.25, 0, 2.1, 'door', -1), O('y', 5.2, 19.6, 21.3, 1.3, .8, 'win', -1)], ('16. Garaż wolnostojący', '31,32', 17.2, 5.2, 23.5, 11.9, 'gar'),
+       W=23.5, dims='15,00 × 15,90 m, garaż 6,30 × 6,70 m', garage_door=(17.9, 22.8, 11.9), hp=(15.7, 10.3))
+
+# ------------------------------------------------------------------ Domena 124 A (projekt gotowy, extradom.pl; rzut z wymiarami, sprawdzone 27.12.2026)
+HOUSES['domena'] = dict(
+    key='domena', name='Domena 124 A', maker='Domena, sprzedaż Extradom (extradom.pl)', url='https://www.extradom.pl/projekt-domu-domena-124-a-WRW1353',
+    use='138,82 m² (bez garażu 20,89 m² i kotłowni 7,28 m²)', build='234,12 m²', dims='19,08 × 12,98 m', roof='czterospadowy, 30°', ridge='7,66 m',
+    W=19.08, D=12.98, hp=(17.9, 1.2), covered=(0, 0, 6.39, 3.3), posts=[(.02, .02)],
+    walls=[dict(poly=[(6.39, 0), (15.19, 0), (15.19, 1.8), (19.08, 1.8), (19.08, 11.18), (15.19, 11.18), (15.19, 12.98), (7.65, 12.98), (7.65, 12.06), (4.49, 12.06), (4.49, 12.98), (0, 12.98), (0, 3.3), (6.39, 3.3)], h=3.2)],
+    roofs=[dict(type='hip', rect=(0, 0, 15.19, 12.98), eave=3.2, pitch=30, ov=.7), dict(type='hip', rect=(5.5, 1.8, 19.08, 11.18), er=(16.0, 1.8, 19.08, 11.18), eave=3.2, pitch=30, ov=.7)],
+    openings=[O('y', 12.98, .15, 2.65, .9, 1.4, 'win', 1), O('x', 0, 11.85, 12.83, .9, 1.4, 'win', -1), O('y', 12.06, 5.4, 6.35, 0, 2.15, 'door', 1), O('y', 12.06, 6.42, 7.1, 0, 2.9, 'wood', 1), O('y', 12.06, 4.65, 5.32, 0, 2.9, 'wood', 1),
+              O('y', 12.98, 8.66, 10.46, .9, 1.4, 'win', 1), O('y', 12.98, 12.35, 14.15, .9, 1.4, 'win', 1), O('y', 11.18, 15.8, 18.3, 0, 2.25, 'garage', 1),
+              O('y', 1.8, 15.87, 16.47, .9, 1.4, 'win', -1), O('y', 1.8, 16.75, 17.75, 0, 2.1, 'door', -1), O('y', 0, 7.55, 9.35, .9, 1.4, 'win', -1), O('y', 0, 12.25, 14.05, .9, 1.4, 'win', -1),
+              O('x', 6.39, .75, 1.75, 0, 2.3, 'hs', -1), O('y', 3.3, .7, 3.1, 0, 2.3, 'hs', -1), O('y', 3.3, 3.77, 6.17, 0, 2.3, 'hs', -1), O('x', 0, 4.93, 7.58, 0, 2.3, 'hs', -1)],
+    rooms=[('1. Wiatrołap', '3,22', 5.27, 9.4, 6.86, 12.06, 'k'), ('2. Spiżarnia', '2,37', 4.08, 9.4, 5.27, 12.06, 'g'), ('3. Kuchnia', '11,65', 0, 9.4, 4.08, 12.98, 'd'), ('4. Pokój dzienny z jadalnią', '36,41', 0, 3.3, 6.39, 9.4, 'd'), ('4. Pokój dzienny z jadalnią', '', 6.39, 3.6, 7.1, 9.4, 'd'),
+           ('5. Hall', '12,94', 9.92, 3.6, 11.66, 7.7, 'k'), ('5. Hall', '', 7.1, 7.7, 11.66, 9.4, 'k'), ('6. Łazienka', '2,76', 7.1, 6.55, 9.92, 7.7, 'l'), ('7. Łazienka', '7,15', 7.1, 3.6, 9.92, 6.55, 'l'),
+           ('8. Pokój', '14,31', 6.39, 0, 11.66, 3.6, 'n'), ('9. Pokój', '14,79', 11.66, 0, 15.19, 5.55, 'n'), ('10. Pokój', '14,79', 11.66, 7.5, 15.19, 12.98, 'n'), ('11. Pokój', '10,58', 8.05, 9.4, 11.66, 12.98, 'n'),
+           ('12. Garderoba', '2,37', 6.86, 9.4, 8.05, 12.06, 'g'), ('13. Pomieszczenie gospodarcze', '5,48', 11.66, 5.55, 15.19, 7.5, 't'), ('14. Kotłownia', '7,28', 15.19, 1.8, 19.08, 4.6, 't'), ('15. Garaż', '20,89', 15.19, 4.6, 19.08, 11.18, 'gar')],
+    rear_terrace=(-.4, -.6, 6.39, 3.3), side_terrace=(-1.8, 4.7, 0, 7.8), entrance=(5.87, 12.06), garage_door=(15.8, 18.3, 11.18))
