@@ -1,8 +1,8 @@
 // Mapa portalu: ktora czesc tresci (plik w src/tresc) jest na ktorej podstronie.
-export const WERSJA = '4.2', DATA = '24.12.2026';
+export const WERSJA = '5.0', DATA = '27.12.2026';
 export const DOMY = [
   { id: 'sg1', slug: 'model-s-g1', nazwa: 'Model S+G1', firma: 'Domy i Dachy', kol: 1, metraz: '144,62 m²', obrys: '16,33 × 12,20 m', garaz: '18,98 m²', dach: '25°', cena: '438 000 zł', cenaOpis: 'stan zamknięty wykończony z zewnątrz; deweloperski 528 000 zł', sciany: 'szkielet drewniany', plan: 'no', planOpis: 'dach 25° – plan wymaga 30–45°', haslo: 'Największy z czwórki, z zadaszonym tarasem' },
-  { id: 'abakon', slug: 'padiglione-4', nazwa: 'Padiglione 4', firma: 'Abakon', kol: 2, metraz: '127,72 m²', obrys: '13,40 × 13,55 m', garaz: '33,73 m²', dach: 'kąt niepodany', cena: '450 997 zł', cenaOpis: 'brutto, zakres oferty uproszczonej, bez garażu', sciany: 'keramzytobeton', plan: 'no', planOpis: 'płaski dach garażu – do zmiany', haslo: 'Dom w kształcie litery L z dużym garażem w opcji' },
+  { id: 'abakon', slug: 'padiglione-4', nazwa: 'Padiglione 4', firma: 'Abakon', kol: 2, metraz: '127,72 m²', obrys: '13,40 × 13,55 m', garaz: '33,73 m²', dach: '30°, garaż płaski', cena: '450 997 zł', cenaOpis: 'brutto, zakres oferty uproszczonej, bez garażu', sciany: 'keramzytobeton', plan: 'no', planOpis: 'płaski dach garażu – do zmiany', haslo: 'Dom w kształcie litery L z dużym garażem w opcji' },
   { id: 'flix', slug: 'dom-120', nazwa: 'Dom parterowy 120', firma: 'FLiXHOME', kol: 3, metraz: '122,73 m²', obrys: '16,95 × 8,72 m', garaz: '21,52 m²', dach: '35°', cena: 'wg konfiguratora', cenaOpis: 'producent nie podaje ceny na stronie', sciany: 'żelbet', plan: 'ok', planOpis: 'zgodny – po sprawdzeniu osi i linii zabudowy', haslo: 'Prosta bryła, dach 35° zgodny z planem' },
   { id: 'vizja', slug: 'dom-126', nazwa: 'Dom parterowy 126,89', firma: 'Vizja Development', kol: 4, metraz: '126,89 m²', obrys: '14,45 × 10,45 m', garaz: '16,22 m²', dach: 'kąt niepodany', cena: '475 000 zł', cenaOpis: 'stan surowy zamknięty; deweloperski 699 000 zł', sciany: 'keramzytobeton', plan: 'ck', planOpis: 'kąt dachu trzeba potwierdzić', haslo: 'Zwarty dom z salonem 32 m²' },
   // P.Homes: dane i rzuty z kart budynków (phomes.pl, sprawdzone 23.12.2026)
@@ -38,6 +38,7 @@ export const STRONY = {
 export const FIRMY = [...new Set(DOMY.map(d => d.firma))].map(f => [f, DOMY.filter(d => d.firma === f)]);
 export const MENU = [
   ['Domy', '/domy/', FIRMY.flatMap(([f, l]) => [[f], ...l.map(d => [d.nazwa, `/domy/${d.slug}/`])])],
+  ['Spacer', '/spacer/', FIRMY.flatMap(([f, l]) => [[f], ...l.map(d => [d.nazwa, `/spacer/?dom=${d.id}`])])],
   ['Słońce', '/slonce/', [['Symulator nasłonecznienia', '/slonce/'], ['Zasady dla obu działek', '/dzialki/#c-slonce'], ['Słońce na działce 2221', '/dzialki/2221/#2221-s'], ['Słońce na działce 2224', '/dzialki/2224/#2224-s']]],
   ['Działki', '/dzialki/', [['Działka 2221', '/dzialki/2221/'], ['Działka 2224', '/dzialki/2224/'], ['Plan miejscowy', '/plan-miejscowy/']]],
   ['Media', '/media/', [['Wnioski o przyłączenie', '/media/wnioski/']]],

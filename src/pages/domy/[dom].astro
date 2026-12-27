@@ -23,6 +23,9 @@ const spis = [['dane', 'Dane i cena'], ['rzut', 'Rzut'], ['plan', 'Plan miejscow
 </section>
 <div class="szer dtyt"><div><h1>{d.nazwa}</h1><p class="firma">{d.firma}</p></div>
 <dl class="klucz"><div><dt>Powierzchnia</dt><dd>{d.metraz}</dd></div><div><dt>Obrys</dt><dd>{d.obrys}</dd></div><div><dt>Garaż</dt><dd>{d.garaz}</dd></div><div><dt>Cena</dt><dd>{d.cena}</dd><small>{d.cenaOpis}</small></div></dl></div>
+<section class="szer wnetrza" id="wnetrza"><div class="nagl"><h2>Wnętrza</h2><p>Przejdźcie przez cały dom, od wejścia do ostatniego pomieszczenia. Meble i kolory są przykładowe.</p></div>
+  <div class="wngal">{[['salon', 'Pokój dzienny'], ['kuchnia', 'Kuchnia'], ['sypialnia', 'Sypialnia rodziców'], ['dziecko', 'Pokój dziecka']].map(([k, n]) => <a href={`/spacer/?dom=${d.id}`}><span set:html={obraz(`spacer_${d.id}_${k}`, `${d.nazwa}: ${n.toLowerCase()} z przykładowymi meblami`, { sizes: '(max-width:700px) 100vw, 50vw' })} /><b>{n}</b></a>)}</div>
+  <a class="guz pelny" href={`/spacer/?dom=${d.id}`}>Zacznij spacer po domu</a></section>
 <Okno3D d={d} />
 <div class="szer uklad"><nav class="spis" aria-label="Na tej stronie">{spis.map(([a, b]) => <a href={`#${a}`}>{b}</a>)}</nav>
 <div class="art">

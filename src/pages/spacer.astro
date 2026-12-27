@@ -1,0 +1,57 @@
+---
+import Strona from '../layouts/Strona.astro';
+import { DOMY, FIRMY } from '../data/portal.js';
+import { WN } from '../skrypty/wnetrze/dane.js';
+import '../styles/spacer.css';
+---
+<Strona tytul="Spacer po domu" opis="Wirtualny spacer po dziewięciu domach: umeblowane pokoje, kuchnia, łazienki, garderoby, spiżarnia i garaż.">
+<div class="szer sp" data-spacer>
+  <div class="synag"><h1>Spacer po domu</h1><p>Wejdźcie do środka i obejrzyjcie każde pomieszczenie, od drzwi wejściowych po garaż. Meble są przykładowe, a wymiary pomieszczeń pochodzą z rzutów producentów.</p></div>
+  <label class="spdom">Dom<select data-spdom>{FIRMY.map(([f, l]) => <optgroup label={f}>{l.map(d => <option value={d.id} data-slug={d.slug} data-zr={WN[d.id].zr}>{d.nazwa}</option>)}</optgroup>)}</select></label>
+  <div class="spgl">
+    <div class="spokno" data-okno>
+      <div class="spplotno" tabindex="-1"></div>
+      <button type="button" class="spstart" data-start><img src={`/img/spacer_${DOMY[0].id}_salon-1280.webp`} alt="" width="1280" height="720" data-okladka /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Wejdź do domu</span></button>
+      <p class="spstan" role="status" data-stan></p>
+      <div class="spgora" data-gora hidden><p aria-live="polite"><b data-pok></b><span data-m2></span></p><button type="button" data-pelny aria-label="Pełny ekran" title="Pełny ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div class="spjoy" data-joy hidden aria-hidden="true"><i></i></div>
+    </div>
+    <div class="sppasek" data-pasek hidden>
+      <button type="button" class="spopr" data-opr aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Oprowadź mnie</span></button>
+      <div class="seg2" role="group" aria-label="Pokoje"><button type="button" data-prz="-1">Poprzedni</button><button type="button" data-prz="1">Następny</button></div>
+      <div class="seg2" role="group" aria-label="Oświetlenie"><button type="button" data-tryb="dzien" aria-pressed="true">Dzień</button><button type="button" data-tryb="wieczor" aria-pressed="false">Wieczór</button></div>
+    </div>
+    <div class="spbok" data-bok hidden>
+      <h2>Plan domu</h2><div class="spmapa" data-mapa></div>
+      <h2>Pomieszczenia</h2><ol class="splista" data-lista></ol>
+    </div>
+  </div>
+  <p class="uwaga" data-ster hidden><span class="spmysz">Przeciągajcie myszą, żeby się rozejrzeć. Kliknijcie podłogę, żeby tam przejść, albo użyjcie strzałek i klawiszy W, A, S, D.</span><span class="spdot">Przesuwajcie palcem, żeby się rozejrzeć. Dotknijcie podłogi, żeby tam przejść, albo użyjcie okrągłego uchwytu w rogu.</span></p>
+  <p class="uwaga" data-zr></p>
+  <p class="uwaga">Wnętrza są poglądowe: meble, kolory i wyposażenie to propozycja i nie wchodzą w cenę domu. Wysokość pomieszczeń przyjęto na 2,62 m. Światło dzienne pokazuje południe 21 marca, gdy front domu patrzy na północny zachód.</p>
+  <p><a class="guz" href="/domy/" data-strona>Zobacz stronę domu</a> <a class="guz" href="/slonce/" data-slonce>Sprawdź słońce w pomieszczeniach</a></p>
+</div>
+</Strona>
+<script>
+const R = document.querySelector('[data-spacer]'), $ = s => R.querySelector(s), $$ = s => [...R.querySelectorAll(s)], sel = $('[data-spdom]'); let S = null, DANE, U, mapa, nr = 0;
+const chce = new URLSearchParams(location.search).get('dom'); if (chce && [...sel.options].some(o => o.value === chce)) sel.value = chce;
+const ZR = { rzut: 'Ściany, okna i drzwi odtworzono z rzutu producenta.', uklad: 'Ściany i okna odtworzono z rzutu producenta. Położenie drzwi wewnętrznych przyjęto z układu pomieszczeń, więc sprawdźcie je na rzucie w ofercie.' };
+const opis = () => { const o = sel.selectedOptions[0]; $('[data-zr]').textContent = ZR[o.dataset.zr]; $('[data-strona]').href = `/domy/${o.dataset.slug}/`; $('[data-slonce]').href = `/slonce/?dom=${o.value}`; $('[data-okladka]').src = `/img/spacer_${o.value}_salon-1280.webp`; history.replaceState(null, '', `?dom=${o.value}`); };
+const nk = s => s.replace(/^0\./, '');
+function rysMapa(dom, id) { const H = DANE[id], K = { d: '#f3dfb8', n: '#cfdcea', l: '#cfe6e4', k: '#e4e1da', g: '#e8d9e4', t: '#dcdccd', gar: '#d3d6d8' }; let s = ''; dom.pok.forEach((p, i) => { s += `<g class="mp" data-p="${i}" tabindex="-1">` + p.r.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="${K[p.z]}"/>`).join('') + '</g>'; }); let w = ''; for (let j = 0; j < dom.ny; j++) { let a = -1; for (let i = 0; i <= dom.nx; i++) { const c = i < dom.nx && dom.C[j * dom.nx + i] === 1; if (c && a < 0) a = i; if (!c && a >= 0) { w += `M${dom.xs[a].toFixed(2)} ${dom.ys[j].toFixed(2)}H${dom.xs[i].toFixed(2)}V${(dom.ys[j + 1] + .01).toFixed(2)}H${dom.xs[a].toFixed(2)}z`; a = -1; } } }
+  const etyk = dom.pok.map(p => { const q = [...p.r].sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0]; return `<text x="${(q[0] + q[2]) / 2}" y="${(q[1] + q[3]) / 2 + .2}">${nk(p.nr)}</text>`; }).join('');
+  $('[data-mapa]').innerHTML = `<svg viewBox="-.3 -.3 ${H.W + .6} ${H.D + .6}" role="img" aria-label="Plan domu z Waszym położeniem">${s}<path class="ms" d="${w}"/>${etyk}<g class="ja"><path d="M0 0L1.5-.8A1.7 1.7 0 0 1 1.5 .8z"/><circle r=".26"/></g></svg>`; mapa = $('.ja'); }
+const wybrany = i => { const p = S.dom.pok[i]; nr = Math.max(0, S.kolej.indexOf(i)); $('[data-pok]').textContent = p.nazwa; $('[data-m2]').textContent = p.m2 ? `${p.m2} m²` : ''; $$('[data-lista] button').forEach(b => { const t = +b.dataset.p === i; t ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); if (t && b.parentNode.parentNode.scrollHeight > b.parentNode.parentNode.clientHeight) b.parentNode.parentNode.scrollTop = b.offsetTop - 90; }); $$('.mp').forEach(g => g.classList.toggle('tu', +g.dataset.p === i)); };
+async function start() { const b = $('[data-start]'), st = $('[data-stan]'), id = sel.value; b.disabled = true; st.textContent = 'Urządzam wnętrza…';
+  try { S?.zamknij(); S = null; const [m, h, u] = await Promise.all([import('../skrypty/wnetrze/spacer.js'), DANE || import('../data/slonce-domy.json'), U || import('../data/wnetrza.json')]); DANE = h.default || h; U = u.default || u;
+    S = await m.otworz($('.spplotno'), id, { H: DANE[id], U: U[id], stanZmiana: z => { if (!mapa) return; if (z.poz) mapa.setAttribute('transform', `translate(${z.poz.x} ${z.poz.y}) rotate(${z.poz.a * 57.2958})`); if (z.pokoj !== undefined && S) wybrany(z.pokoj); if (z.oprow !== undefined) { const o = $('[data-opr]'); o.setAttribute('aria-pressed', z.oprow); o.querySelector('span').textContent = z.oprow ? 'Zatrzymaj' : 'Oprowadź mnie'; o.querySelector('path').setAttribute('d', z.oprow ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M7 4.5v15l13-7.5z'); } } });
+    rysMapa(S.dom, id); $('[data-lista]').innerHTML = S.kolej.map(i => { const p = S.dom.pok[i]; return `<li><button type="button" data-p="${i}"><i>${nk(p.nr)}</i><span>${p.nazwa}</span><b>${p.m2 ? p.m2 + ' m²' : ''}</b></button></li>`; }).join(''); b.hidden = true; b.disabled = false; st.textContent = ''; for (const q of ['gora', 'pasek', 'bok', 'ster']) $(`[data-${q}]`).hidden = false; if (matchMedia('(pointer:coarse)').matches) $('[data-joy]').hidden = false; $$('[data-tryb]').forEach(t => t.setAttribute('aria-pressed', t.dataset.tryb === 'dzien')); wybrany(S.kolej[0]); const p = S.stan; mapa.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.a * 57.2958})`); R.dataset.gotowe = id; window.spacer = S; if (innerWidth <= 1020) $('[data-okno]').scrollIntoView({ block: 'center' });
+  } catch (x) { console.error(x); b.disabled = false; b.hidden = false; st.textContent = 'Nie udało się otworzyć spaceru w tej przeglądarce. Odświeżcie stronę albo spróbujcie na innym urządzeniu.'; } }
+sel.addEventListener('change', () => { opis(); if (S) start(); });
+const pelny = w => { R.querySelector('[data-okno]').classList.toggle('pelny', w); document.documentElement.classList.toggle('spblok', w); };
+R.addEventListener('click', e => { const b = e.target.closest('button,.mp'); if (!b) return; const d = b.dataset; if ('start' in d) return start(); if (!S) return; if (d.p !== undefined) S.doPok(+d.p); if ('opr' in d) S.stan.oprow ? S.stopOpr() : S.startOpr(); if (d.prz) { nr = (nr + +d.prz + S.kolej.length) % S.kolej.length; S.doPok(S.kolej[nr]); } if (d.tryb) { $$('[data-tryb]').forEach(t => t.setAttribute('aria-pressed', t === b)); S.swiatlo(d.tryb); }
+  if ('pelny' in d) { const o = $('[data-okno]'); if (document.fullscreenElement) document.exitFullscreen(); else if (o.classList.contains('pelny')) pelny(false); else if (o.requestFullscreen && !/iPhone/.test(navigator.userAgent)) o.requestFullscreen().catch(() => pelny(true)); else pelny(true); } });
+{ const j = $('[data-joy]'), g = j.firstElementChild; let id = null; const ruch = e => { const b = j.getBoundingClientRect(); let x = (e.clientX - b.left - b.width / 2) / (b.width * .42), y = (e.clientY - b.top - b.height / 2) / (b.height * .42); const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l; g.style.transform = `translate(${x * 34}px,${y * 34}px)`; S?.joy({ x: x * .8, y: -y }); }; const stop = () => { id = null; g.style.transform = ''; S?.joy(null); };
+  j.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; j.setPointerCapture(id); ruch(e); }); j.addEventListener('pointermove', e => { if (e.pointerId === id) ruch(e); }); j.addEventListener('pointerup', stop); j.addEventListener('pointercancel', stop); }
+opis();
+</script>
