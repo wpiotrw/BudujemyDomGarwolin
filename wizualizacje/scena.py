@@ -4,8 +4,9 @@ from mathutils import Vector
 random.seed(5)
 sys.path.insert(0,'/home/claude/r3d')
 from houses_data import HOUSES
+from elewacje import ELEW
 hk,var,view=sys.argv[1:4]; W,H,SPP=map(int,sys.argv[4:7]); OUT=sys.argv[7]
-h=HOUSES[hk]; HW,HD=h['W'],h['D']
+h=HOUSES[hk]; EL=ELEW[hk]; HW,HD=h['W'],h['D']
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; root=sc.collection
 PW,PD=30.5,36.0
@@ -50,10 +51,11 @@ M=dict(
  path=tex('path','PavingStones128',2.0,tint=(.8,.79,.77),sat=.3,val=1,bump=.7),
  gravel=tex('gravel','Gravel022',1.6,tint=(.95,.88,.76),sat=.6,val=1.15,bump=.8,noise=.12),
  deck=tex('deck','WoodFloor043',2.2,tint=(1,.86,.72),sat=.75,val=1.3),
- wood=tex('wood','WoodFloor043',1.5,val=1.2),
+ wood=tex('wood','WoodFloor043',1.5,tint=(1,.93,.82),sat=.72,val=2.0),
  plaster=new('plaster',(.80,.78,.735),.9), plinth=new('plinth',(.13,.135,.145),.8), dark=new('dark',(.022,.024,.028),.42,.3),
  frame=new('frame',(.03,.033,.038),.35,.3), door=new('door',(.16,.085,.045),.45), garage=new('garage',(.045,.05,.057),.4,.3),
  post=new('post',(.62,.60,.56),.85), cap=new('cap',(.10,.10,.11),.7), soil=new('soil',(.045,.028,.018),.95), bark=new('bark',(.11,.06,.035),.95),
+ beton=tex('beton','Concrete034',2.2,sat=.3,val=1.25,bump=.3), graf=new('graf',(.085,.088,.095),.85), beige=new('beige',(.52,.47,.41),.9), braz=new('braz',(.24,.15,.10),.8), ramad=new('ramad',(.40,.24,.11),.5), doorw=new('doorw',(.36,.21,.10),.5), dark2=new('dark2',(.012,.014,.018),.12,.2),
  conc=new('conc',(.45,.45,.44),.85), white=new('white',(.75,.76,.77),.4), lamp=new('lamp',em=(1,.62,.28),es=28), room=new('room',(.8,.65,.45),em=(1,.60,.27),es=2.3),
  curtain=new('curtain',(.85,.8,.72),.9,em=(1,.72,.42),es=.9), lid=new('lid',(.03,.10,.32),.5))
 
@@ -65,8 +67,10 @@ def pavers(n,c1,c2,mo,bw,rh):
     cr=N.new('ShaderNodeMapRange'); cr.inputs[3].default_value=.7; cr.inputs[4].default_value=1.3; L.new(ns.outputs[0],cr.inputs[0]); v=N.new('ShaderNodeVectorMath'); v.operation='SCALE'; L.new(w.outputs[0],v.inputs[0]); L.new(cr.outputs[0],v.inputs['Scale']); L.new(v.outputs[0],b.inputs['Base Color'])
     bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.6; bp.inputs['Distance'].default_value=.01; bp.invert=True; L.new(w.outputs['Fac'],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal']); return m
 M['pave']=pavers('pave2',(.17,.165,.16),(.27,.262,.25),(.06,.058,.055),.24,.16)
+M['stone']=pavers('stone',(.50,.48,.45),(.66,.64,.60),(.42,.40,.37),.55,.11)
 M['path']=pavers('path2',(.27,.255,.235),(.38,.36,.33),(.09,.085,.08),.32,.16)
 M['roof']=new('roof',(.05,.053,.06),.5); nt=M['roof'].node_tree
+if EL['blacha']: M['roof']=new('roof',(.045,.047,.055),.38,.55); nt=M['roof'].node_tree
 def roofnodes():
     N=nt.nodes;L=nt.links;b=N['Principled BSDF']; uv=N.new('ShaderNodeTexCoord'); w=N.new('ShaderNodeTexBrick'); w.offset=0; w.inputs['Scale'].default_value=1
     w.inputs['Brick Width'].default_value=.30; w.inputs['Row Height'].default_value=.36; w.inputs['Mortar Size'].default_value=.014; w.inputs['Mortar Smooth'].default_value=.6
@@ -76,7 +80,7 @@ def roofnodes():
     s=N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs['UV'],s.inputs[0]); m=N.new('ShaderNodeMath'); m.operation='MULTIPLY'; m.inputs[1].default_value=2*math.pi/.30; L.new(s.outputs[0],m.inputs[0])
     c=N.new('ShaderNodeMath'); c.operation='COSINE'; L.new(m.outputs[0],c.inputs[0]); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.022
     L.new(c.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
-roofnodes()
+if not EL['blacha']: roofnodes()
 g=new('glass',(.03,.035,.04),.03); g.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.28; M['glass']=g
 g=new('gh',(.75,.85,.88),.05); g.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.22; M['gh']=g
 for k_ in('lawn','field','gravel','roof'): M[k_].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.08 if k_!='roof' else .35
@@ -137,8 +141,12 @@ for wd in h['walls']:
         shared=any(inside(w2['poly'],*((mid,val+out*.1) if face=='y' else (val+out*.1,mid))) for w2 in h['walls'] if w2 is not wd)
         if not shared: EDGES.append((face,val,out,lo,hi))
         ops=[o for o in h['openings'] if o['face']==face and abs(o['val']-val)<.01 and o['a']>=lo-.01 and o['b']<=hi+.01 and o['out']==out]
-        hol=[o for o in ops if o['kind']!='wood']
-        us=sorted({L_,R_,*[o['a'] for o in hol],*[o['b'] for o in hol]})
+        def corner(o,e):  # okno konczy sie w rogu i ma sasiada na drugiej scianie
+            if abs((o['a'] if e==lo else o['b'])-e)>.2: return False
+            px,py=(e,val) if face=='y' else (val,e)
+            return any(q['kind'] in('win','hs') and q['face']!=face and abs(q['val']-(px if face=='y' else py))<.01 and min(abs(q['a']-(py if face=='y' else px)),abs(q['b']-(py if face=='y' else px)))<.2 for q in h['openings'])
+        hol=[{**o,'a':lo if o['kind'] in('win','hs') and corner(o,lo) else o['a'],'b':hi if o['kind'] in('win','hs') and corner(o,hi) else o['b']} for o in ops if o['kind']!='wood']
+        us=sorted({L_,R_,*[min(max(o['a'],L_),R_) for o in hol],*[max(min(o['b'],R_),L_) for o in hol]})
         for a,b in zip(us,us[1:]):
             o=next((o for o in hol if o['a']<=a and o['b']>=b),None)
             if not o: bxg(face,val,out,a,b,0,EZ,-T,0,'plaster')
@@ -147,21 +155,23 @@ for wd in h['walls']:
                 bxg(face,val,out,a,b,o['sill']+o['h'],EZ,-T,0,'plaster')
         bxg(face,val,out,L_,R_,-PZ-.05,0,-T,-.0005,'plinth')
         for o in ops:
-            a,b,sl,hh,k=o['a'],o['b'],o['sill'],o['h'],o['kind']; t=sl+hh; n0,n1=-.24,-.15; fw=.075
+            a,b,sl,hh,k=o['a'],o['b'],o['sill'],o['h'],o['kind']; nar=(corner(o,lo),corner(o,hi)) if k in('win','hs') else (0,0); t=sl+hh; n0,n1=-.24,-.15; fw=.075
             B=lambda *q:bxg(face,val,out,*q)
             if k in('win','hs'):
-                for q in((a,a+fw,sl,t),(b-fw,b,sl,t),(a,b,sl,sl+fw),(a,b,t-fw,t)): B(*q,n0,n1,'frame')
-                if b-a>1.2: m=(a+b)/2; B(m-.05,m+.05,sl,t,n0,n1,'frame')
+                if nar[0]: a=lo+.15
+                if nar[1]: b=hi-.15
+                for q in((a,a+fw,sl,t),(b-fw,b,sl,t),(a,b,sl,sl+fw),(a,b,t-fw,t)): B(*q,n0,n1,EL['ramy'])
+                if b-a>1.2: m=(a+b)/2; B(m-.05,m+.05,sl,t,n0,n1,EL['ramy'])
                 B(a,b,sl,t,-.205,-.20,'glass'); w_=(b-a)*.22
                 if hh>1: 
-                    for q in((a,a+w_),(b-w_,b)): B(*q,sl,t,-.40,-.37,'curtain')
+                    for q in(((a,a+w_),) if not nar[0] else ())+(((b-w_,b),) if not nar[1] else ()): B(*q,sl,t,-.40,-.37,'curtain')
                 B(a-.1,b+.1,max(.02,sl-.3),min(EZ-.1,t+.1),-1.6,-1.58,'room')
                 if sl>0: B(a-.05,b+.05,sl-.04,sl,-.2,.06,'dark')
             elif k=='door':
-                B(a,b,sl,t,-.2,-.13,'door'); B(a,a+.16,sl+.1,t-.1,-.13,-.125,'room'); B(b-.16,b-.12,sl+.7,sl+1.6,-.13,-.07,'white')
+                B(a,b,sl,t,-.2,-.13,EL['drzwi']); B(a,a+.16,sl+.1,t-.1,-.13,-.125,'room'); B(b-.16,b-.12,sl+.7,sl+1.6,-.13,-.07,'white')
             elif k=='wood': B(a,b,0,EZ-.02,0,.035,'wood')
             else:
-                for i_ in range(5): B(a,b,sl+hh*i_/5,sl+hh*(i_+1)/5-.014,-.2,-.14,'wood' if k=='garagewood' else 'garage',.006)
+                for i_ in range(5): B(a,b,sl+hh*i_/5,sl+hh*(i_+1)/5-.014,-.2,-.14,EL['brama'],.006)
 def hip(rect,eave,pitch,ov,soffit=None):
     x0,y0,x1,y1=rect; a0,a1=sorted((HX(x0-ov),HX(x1+ov))); b0,b1=sorted((HY(y0-ov),HY(y1+ov))); ez=eave+PZ; tp=math.tan(math.radians(pitch)); cs=math.cos(math.radians(pitch))
     LX,LY=a1-a0,b1-b0; hw=min(LX,LY)/2; RZ=ez+hw*tp
@@ -182,16 +192,16 @@ def hip(rect,eave,pitch,ov,soffit=None):
     return a0,a1,b0,b1,ez,RZ
 def eaves(rect,eave,ov,sides='nsew',pipes=()):
     x0,y0,x1,y1=rect; a0,a1=sorted((HX(x0-ov),HX(x1+ov))); b0,b1=sorted((HY(y0-ov),HY(y1+ov))); ez=eave+PZ
-    box(a0,a1,b0,b1,ez-.03,ez-.005,'white')
+    box(a0,a1,b0,b1,ez-.03,ez-.005,EL['podb'])
     S={'s':((a0,b0),(a1,b0)),'n':((a0,b1),(a1,b1)),'w':((a0,b0),(a0,b1)),'e':((a1,b0),(a1,b1))}
     for k in sides:
         (p,q),(u,v)=S[k]; box(p-.02,u+.02,q-.02,v+.02,ez-.2,ez+.02,'dark'); o=dict(s=(0,-.08),n=(0,.08),w=(-.08,0),e=(.08,0))[k]
         cyl((p+o[0],q+o[1],ez-.04),(u+o[0],v+o[1],ez-.04),.07,'dark')
 def pipe(x,y,z): cyl((x,y,0),(x,y,z),.045,'dark')
 RT=0
-def gable(rect,eave,pitch,ov,axis):
+def gable(rect,eave,pitch,ov,axis,sz=('plaster','plaster'),otw=0):
     x0,y0,x1,y1=rect; w0,w1=sorted((HX(x0),HX(x1))); u0,u1=sorted((HY(y0),HY(y1))); a0,a1,b0,b1=w0-ov,w1+ov,u0-ov,u1+ov; ez=eave+PZ; tp=math.tan(math.radians(pitch)); cs=math.cos(math.radians(pitch))
-    X=axis=='x'; hw=(b1-b0 if X else a1-a0)/2; L=(a1-a0) if X else (b1-b0); RZ=ez+hw*tp; sl=hw/cs; n=round(sl/.36); st=sl/n; mid=(b0+b1)/2 if X else (a0+a1)/2
+    X=axis=='x'; hw=(b1-b0 if X else a1-a0)/2; L=(a1-a0) if X else (b1-b0); RZ=ez+hw*tp; sl=hw/cs; n=1 if EL['blacha'] else round(sl/.36); st=sl/n; mid=(b0+b1)/2 if X else (a0+a1)/2
     P=(lambda l,t,z:(a0+l,t,z)) if X else (lambda l,t,z:(t,b0+l,z))
     for sg,e in((1,b0 if X else a0),(-1,b1 if X else a1)):
         v=[];f=[];uv=[]
@@ -199,20 +209,37 @@ def gable(rect,eave,pitch,ov,axis):
             s0,s1=i*st,min(sl,(i+1)*st+.02); h0,h1=s0*cs,s1*cs; k=len(v)
             v+=[P(0,e+sg*h0,ez+h0*tp+.05),P(L,e+sg*h0,ez+h0*tp+.05),P(L,e+sg*h1,ez+h1*tp+.015),P(0,e+sg*h1,ez+h1*tp+.015),P(0,e+sg*h0,ez+h0*tp-.01),P(L,e+sg*h0,ez+h0*tp-.01)]
             uv+=[(0,i*.36+.01),(L,i*.36+.01),(L,i*.36+.35),(0,i*.36+.35),(0,i*.36+.01),(L,i*.36+.01)]; f+=[(k,k+1,k+2,k+3) if (sg>0)==X else (k+3,k+2,k+1,k),(k+4,k+5,k+1,k)]
-        mesh('slope',v,f,'roof',uv); cyl(P(0,e-sg*.08,ez-.04),P(L,e-sg*.08,ez-.04),.07,'dark')
-        q=sorted((e,e+sg*max(ov,.02))); box(*((a0,a1,*q) if X else (*q,b0,b1)),ez-.03,ez-.005,'white')
+        mesh('slope',v,f,'roof',uv)
+        if EL['blacha']:
+            for i in range(1,round(L/.52)): q_=L*i/round(L/.52); cyl(P(q_,e,ez+.045),P(q_,mid,RZ+.02),.018,'dark',5)
+        cyl(P(0,e-sg*.08,ez-.04),P(L,e-sg*.08,ez-.04),.07,'dark')
+        q=sorted((e,e+sg*max(ov,.02))); box(*((a0,a1,*q) if X else (*q,b0,b1)),ez-.03,ez-.005,EL['podb'])
         for l in(.02,L-.02): cyl(P(l,e,ez-.03),P(l,mid,RZ-.03),.09,'dark')
     cyl(P(0,mid,RZ+.03),P(L,mid,RZ+.03),.085,'dark')
     c0,c1=(u0,u1) if X else (w0,w1); LW=(w1-w0) if X else (u1-u0)
-    for l in(ov+.002,ov+LW-.302): # sciany szczytowe
+    zr=lambda t:ez+(ov+min(t-c0,c1-t))*tp
+    for nk,l in enumerate((ov+.002+otw,ov+LW-.302)): # sciany szczytowe; nk 0 = koniec o wiekszej wspolrzednej projektu
         pr=[(c0,ez-.01),(c1,ez-.01),(c1,ez+ov*tp-.03),(mid,RZ-.04),(c0,ez+ov*tp-.03)]; v=[P(l+d,t,z) for d in(0,.3) for t,z in pr]
-        mesh('szczyt',v,[(4,3,2,1,0),(5,6,7,8,9)]+[(i,(i+1)%5,5+(i+1)%5,5+i) for i in range(5)],'plaster')
+        mesh('szczyt',v,[(4,3,2,1,0),(5,6,7,8,9)]+[(i,(i+1)%5,5+(i+1)%5,5+i) for i in range(5)],sz[nk])
+    if otw: # P.14: otwarty szczyt z podbitka i gornym oknem
+        g=.5
+        for t0,t1 in((c0+g,mid),(c1-g,mid)):
+            mesh('podb',[P(.05,t0,zr(t0)-.16),P(otw+ov,t0,zr(t0)-.16),P(otw+ov,t1,zr(t1)-.16),P(.05,t1,zr(t1)-.16)],[(0,1,2,3)],'wood')
+            mesh('czolo',[P(.0,t0,zr(t0)-.18),P(.0,t1,zr(t1)-.18),P(.0,t1,zr(t1)+.03),P(.0,t0,zr(t0)+.03)],[(0,1,2,3)],'plaster')
+        for c in(c0+g,c1-g):
+            q=[c,c+(.02 if c<mid else -.02)]; box(*( (a0+ov,a0+ov+otw,*q) if X else (*q,b0+ov,b0+ov+otw)),PZ,zr(c)-.16,'wood')
+        for c in(c0,c1-g): 
+            v=[P(l_,t,z) for l_ in(ov,ov+otw) for t,z in((c,ez-.02),(c+g,ez-.02),(c+g,zr(c+g)-.05),(c,zr(c)-.05))]; mesh('kr',v,[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],'plaster')
+        G=[(mid-2.6,ez+.3),(mid+2.6,ez+.3),(mid+2.6,zr(mid-2.6)-.55),(mid,RZ-.75),(mid-2.6,zr(mid-2.6)-.55)]; lg=ov+otw-.03
+        mesh('gsz',[P(lg,t,z) for t,z in G],[(0,1,2,3,4)],'dark2')
+        for k_ in range(5): cyl(P(lg-.02,*G[k_]),P(lg-.02,*G[(k_+1)%5]),.05,'frame')
+        cyl(P(lg-.02,mid,ez+.3),P(lg-.02,mid,RZ-.75),.045,'frame')
     return RZ
 if PH:
     for r_ in h['rooms']: box(HX(r_[2]+.05),HX(r_[4]-.05),HY(r_[3]+.05),HY(r_[5]-.05),PZ-.02,PZ,'path')
     for R in h['roofs']:
         if R['type']=='hip': g_=hip(R['rect'],R['eave'],R['pitch'],R['ov']); eaves(R.get('er',R['rect']),R['eave'],R['ov']); RT=max(RT,g_[5])
-        elif R['type']=='gable': RT=max(RT,gable(R['rect'],R['eave'],R['pitch'],R['ov'],R['axis']))
+        elif R['type']=='gable': RT=max(RT,gable(R['rect'],R['eave'],R['pitch'],R['ov'],R['axis'],R.get('sz',('plaster','plaster')),R.get('otw',0)))
         else:
             x0,y0,x1,y1=R['rect']; box(HX(x0),HX(x1),HY(y0),HY(y1),R['z']+PZ,R['z']+R['th']+PZ,'plaster'); box(HX(x0)+.03,HX(x1)-.03,HY(y0)-.03,HY(y1)+.03,R['z']+R['th']+PZ,R['z']+R['th']+PZ+.06,'dark') if False else None
             q=(*sorted((HX(x0),HX(x1))),*sorted((HY(y0),HY(y1)))); box(q[0]-.03,q[1]+.03,q[2]-.03,q[3]+.03,R['z']+R['th']+PZ,R['z']+R['th']+PZ+.07,'dark'); RT=max(RT,R['z']+R['th']+PZ)
@@ -230,8 +257,30 @@ elif hk=='sg1':
     px,py=h['posts'][0]; box(HX(px-.02),HX(px+.26),HY(py-.02),HY(py+.26),0,3.04+PZ,'plaster')
     for x,y in((X1-.12,Y0-.07),(HX(12.9),Y0-.07)): pipe(x,y,3.2)
     box(HX(4.83),HX(7.06),HY(12.16),HY(11.0),0,.27,'conc'); 
-cx,cy={'flix':(HX(11),HY(3.2)),'vizja':(HX(8.6),HY(4.2)),'sg1':(HX(10.5),HY(5)),'abakon':(HX(6.9),HY(8.6)),'alok':(HX(5.4),HY(12.7)),'alokg':(HX(5.4),HY(12.7)),'domena':(HX(6.9),HY(4.6)),'alokw':(HX(5.4),HY(12.7)),'p1':(HX(5.6),HY(6.4)),'p2':(HX(5.6),HY(10.4)),'p13':(HX(4.6),HY(2.7)),'p14':(HX(15.3),HY(5.4)),'p21':(HX(13.9),HY(2.6))}[hk]
-box(cx-.3,cx+.3,cy-.3,cy+.3,RT-2.4,RT+.45,'plaster',.01); box(cx-.38,cx+.38,cy-.38,cy+.38,RT+.45,RT+.53,'dark')
+def dach_z(x,y):  # wysokosc polaci w punkcie projektu
+    z=2.9+PZ
+    for R in h['roofs']:
+        x0,y0,x1,y1=R['rect']; o=R.get('ov',0)
+        if not(x0-o<=x<=x1+o and y0-o<=y<=y1+o): continue
+        if R['type'] in('slab','flat'): z=max(z,R.get('z',R.get('h',3))+R.get('th',.1)+PZ); continue
+        d=min(x-x0,x1-x,y-y0,y1-y)+o if R['type']=='hip' else (min(y-y0,y1-y) if R['axis']=='x' else min(x-x0,x1-x))+o
+        z=max(z,R['eave']+PZ+d*math.tan(math.radians(R['pitch'])))
+    return z
+for t_,x_,y_ in EL['kominy']:
+    cx,cy,zd=HX(x_),HY(y_),dach_z(x_,y_); zt=max(zd+.75,min(RT+.35,zd+1.6))
+    if t_=='r': cyl((cx,cy,zd-.3),(cx,cy,zd+.75),.09,'dark'); cyl((cx,cy,zd+.75),(cx,cy,zd+.86),.13,'dark')
+    else: box(cx-.3,cx+.3,cy-.3,cy+.3,zd-.7,zt,'plaster' if t_=='m' else 'graf',.01); box(cx-.37,cx+.37,cy-.37,cy+.37,zt,zt+.08,'dark')
+for f_,v_,o_,a_,b_,z0_,z1_,m_ in EL['pan']:
+    gr=.022
+    if m_[-1]=='2': gr=.034; m_='wood' if m_=='wood2' else m_
+    op=[(o['a'],o['b'],o['sill'],o['sill']+o['h']) for o in h['openings'] if o['face']==f_ and abs(o['val']-v_)<.01 and o['kind']!='wood']; op=[(max(a,a_),min(b,b_),max(c,z0_),min(d,z1_)) for a,b,c,d in op if a<b_ and b>a_ and c<z1_ and d>z0_] if m_!='dark2' else []
+    us=sorted({a_,b_,*[q for o in op for q in o[:2]]})
+    for u0,u1 in zip(us,us[1:]):
+        zs=[(z0_,z1_)]
+        for a,b,c,d in op:
+            if a<=u0+1e-6 and b>=u1-1e-6: zs=[q for p,w in zs for q in((p,min(w,c)),(max(p,d),w)) if q[1]-q[0]>.01]
+        for p,w in zs: bxg(f_,v_,o_,u0,u1,p,w,-.004,gr,m_)
+for x0,x1,y0,y1,z0,z1,m_ in EL['bel']: box(HX(x0),HX(x1),HY(y0),HY(y1),z0+PZ,z1+PZ,m_)
 box(DX-1.1,DX+1.1,DY-1.3,DY,0,.16,'conc',.02); box(DX-.9,DX+.9,DY-.9,DY+.05,.16,.29,'conc',.02)
 def wl(x,y): box(x-.05,x+.05,y-.12,y,1.95,2.2,'dark'); box(x-.04,x+.04,y-.14,y-.05,1.92,1.95,'lamp'); light((x,y-.25,2.0),14)
 dw=next(o for o in h['openings'] if o['kind']=='door')
@@ -495,7 +544,7 @@ if view=='glb': exec(open('/home/claude/r3d/glb.py').read()); sys.exit()
 # ---------- swiatlo: 21 czerwca wieczor (azymut ok. 300, X wskazuje WSW=240, Y wskazuje SSE=150)
 az,el={('A','lot'):(300,17),('A','ulica'):(292,20),('A','ogrod'):(228,48),('C','lot'):(118,42),('C','ulica'):(122,38),('C','ogrod'):(282,32),('B','lot'):(300,17),('B','ulica'):(78,27),('B','ogrod'):(228,48),('D','lot'):(118,42),('D','ulica'):(112,32),('D','ogrod'):(236,46)}[(var,view)]
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N=w.node_tree.nodes; bg=N['Background']; sk=N.new('ShaderNodeTexSky')
-yaw=math.radians({'A':az-150,'B':az-150,'C':330-az,'D':az-330}[var])   # kat od osi Y w strone X
+yaw=math.radians({'A':150-az,'B':az-150,'C':330-az,'D':az-330}[var])   # kat od osi Y w strone X
 types=[e.identifier for e in sk.bl_rna.properties['sky_type'].enum_items]; sk.sky_type='MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in types else types[-1]
 sk.sun_disc=False; sk.sun_elevation=math.radians(el); sk.sun_rotation=yaw
 w.node_tree.links.new(sk.outputs[0],bg.inputs[0]); bg.inputs[1].default_value={'lot':.13 if var in 'AB' else .2,'ogrod':.22,'ulica':.16}[view]; warm=el<25
@@ -504,6 +553,7 @@ d=Vector((math.sin(yaw)*math.cos(math.radians(el)),math.cos(yaw)*math.cos(math.r
 # ---------- kamera
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); root.objects.link(co); sc.camera=co
 eye,tgt,cam.lens={'lot':((15.25,-33,38),(15.25,14.2,0),49),'ogrod':((33.5,41,20),(X1-6.5,17.5 if hk!='abakon' else 19,0),35),'ulica':((25.5,-12.5,4.6),((X0+X1)/2+.8,9.5,1.9),32)}[view]
+if hk=='p14' and not BD and view!='lot': eye,tgt=((-9,-9.5,5.2),(9.5,10.5,2.2)) if view=='ulica' else ((-10,35,14),(12,14,1))
 if BD: eye,tgt,cam.lens={'Blot':((15.25,-33,38),(15.25,14.2,0),49),'Dlot':((15.25,-33,38),(15.25,14.2,0),49),'Bogrod':((34.5,41,20),(14.5,16.5,0),35),'Dogrod':((-4.5,41,20),(16,16.5,0),35),'Bulica':((-7.5,-12.5,7.0),(11.5,11.5,.8),32),'Dulica':((38,-12.5,7.0),(19,11.5,.8),32)}[var+view]
 eye,tgt=Vector(eye),Vector(tgt); co.location=eye; co.rotation_euler=(eye-tgt).to_track_quat('Z','Y').to_euler(); cam.clip_end=500
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=min(SPP,30); cy.use_adaptive_sampling=True; cy.adaptive_threshold=.08; cy.use_denoising=True; cy.max_bounces=5; cy.transparent_max_bounces=12; cy.sample_clamp_indirect=4; cy.use_light_tree=True
@@ -514,6 +564,6 @@ bpy.context.view_layer.update()
 pts=dict(fl=(0,0,0),fr=(PW,0,0),bl=(0,PD,0),br=(PW,PD,0),garage=(*TT((HX(g0)+HX(g1))/2,GY),2.7),door=(*TT(DX,DY),2.7),taras=(*TT(tx,ty),1.0),szkl=(14.2,31.8,2.0),warz=(8.4,31.6,.5),drew=(3.2,31.6,2.2),pompa=(*TT(hx,hy),1.1),dach=(*TT((X0+X1)/2,(Y0+Y1)/2-1),6))
 json.dump({k:(wc(sc,co,Vector(p)).x*W,(1-wc(sc,co,Vector(p)).y)*H) for k,p in pts.items()},open(OUT+'.json','w'))
 bpy.ops.render.render(write_still=True)
-if var=='C':
+if var in('A','C'):
     from PIL import Image,ImageOps
     ImageOps.mirror(Image.open(OUT)).save(OUT); d_=json.load(open(OUT+'.json')); json.dump({k:(W-x,y) for k,(x,y) in d_.items()},open(OUT+'.json','w'))

@@ -1,22 +1,37 @@
 ---
 import RZ from '../data/rzuty.json';
+import SL from '../data/slonce-domy.json';
+import WNE from '../data/wnetrza.json';
+import { Dom } from '../skrypty/wnetrze/bryla.js';
 const { d } = Astro.props; const h = RZ[d.id];
 const ST = { d: 'Strefa dzienna', n: 'Pokoje i sypialnie', l: 'Łazienki', k: 'Komunikacja', g: 'Garderoby i spiżarnie', t: 'Pomieszczenie techniczne', gar: 'Garaż' };
 const pl = r => { const q = r.reduce((a, b) => (b[2] - b[0]) * (b[3] - b[1]) > (a[2] - a[0]) * (a[3] - a[1]) ? b : a); return [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; };
 const suma = h.p.reduce((a, q) => a + parseFloat(q.m2.replace(',', '.')), 0).toFixed(2).replace('.', ',');
 const uz = Object.keys(ST).filter(z => h.p.some(q => q.z === z));
+// rysunek ścian: siatka komórek z modelu wnętrza, ten sam układ co w spacerze i wizualizacjach
+const D3 = new Dom(d.id, SL[d.id]), { xs, ys, nx, ny, R } = D3, f3 = v => +v.toFixed(3);
+const sc = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= ny || R[j * nx + i] < 0) return false; const x = (xs[i] + xs[i + 1]) / 2, y = (ys[j] + ys[j + 1]) / 2; return D3.pelne(x, y) && !D3.drzwi.some(q => Math.abs((q.os === 'x' ? x : y) - q.v) < .13 && Math.abs((q.os === 'x' ? y : x) - q.c) < q.s / 2); };
+const M = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => sc(i, j)));
+const kr = new Map(), dod = (a, b, c, e) => { const k = a + ',' + b; kr.set(k, [...(kr.get(k) || []), [c, e]]); };
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (M[j][i]) { if (!M[j - 1]?.[i]) dod(i, j, i + 1, j); if (!M[j][i + 1]) dod(i + 1, j, i + 1, j + 1); if (!M[j + 1]?.[i]) dod(i + 1, j + 1, i, j + 1); if (!M[j][i - 1]) dod(i, j + 1, i, j); }
+let sciany = ''; while (kr.size) { const p0 = [...kr.keys()][0]; let k = p0, pt = []; do { const n = kr.get(k), [a, b] = n.pop(); if (!n.length) kr.delete(k); pt.push(k.split(',').map(Number)); k = a + ',' + b; } while (k !== p0 && kr.has(k)); pt = pt.filter(([x, y], i) => { const [a, b] = pt.at(i - 1), [c, e] = pt[(i + 1) % pt.length]; return !((a === x && x === c) || (b === y && y === e)); }); sciany += 'M' + pt.map(([x, y]) => f3(xs[x]) + ' ' + f3(ys[y])).join('L') + 'z'; }
+const okna = D3.okna.map(o => { const s = o.out > 0 ? o.v - D3.t : o.v, br = /^garage/.test(o.k), dr = /^door/.test(o.k), P = (u, v) => o.os === 'y' ? `${f3(u)} ${f3(v)}` : `${f3(v)} ${f3(u)}`, q = D3.t;
+  return { br, dr, tlo: `M${P(o.a, s)}L${P(o.b, s)}L${P(o.b, s + q)}L${P(o.a, s + q)}z`, lin: br ? `M${P(o.a, s + q / 2)}L${P(o.b, s + q / 2)}` : dr ? '' : `M${P(o.a, s + q * .38)}L${P(o.b, s + q * .38)}M${P(o.a, s + q * .62)}L${P(o.b, s + q * .62)}` }; });
+const skrzydla = D3.drzwi.map((q, i) => { if (q.otw) return ''; const [a, b] = WNE[d.id].d[i] || [1, 1], z = q.c - a * q.s / 2, k = q.c + a * q.s / 2, P = (u, v) => q.os === 'x' ? `${f3(u)} ${f3(v)}` : `${f3(v)} ${f3(u)}`, w = q.v + b * q.s; return `M${P(q.v, z)}L${P(w, z)}A${q.s} ${q.s} 0 0 ${(a * b > 0) === (q.os === 'x') ? 1 : 0} ${P(q.v, k)}`; }).join('');
 ---
 <div class="rzut" data-rzut>
   <div class="rzsvg"><svg viewBox={`-1 -1 ${h.W + 2} ${h.D + 2.6}`} role="group" aria-label={`Rzut domu ${d.nazwa} z pomieszczeniami`}>
     {h.p.map((q, i) => <g class={`pok z-${q.z}`} data-p={i}>{q.r.map(([a, b, c, e]) => <rect x={a} y={b} width={c - a} height={e - b} />)}</g>)}
-    {h.s.map(p => <polygon class="sc" points={p.map(q => q.join(',')).join(' ')} />)}
-    {h.o.map(([f, v, a, b, k]) => <line class={`ot o-${k}`} x1={f === 'y' ? a : v} x2={f === 'y' ? b : v} y1={f === 'y' ? v : a} y2={f === 'y' ? v : b} />)}
+    <path class="scn" d={sciany} />{okna.map(o => <><path class={`otl${o.br ? ' br' : o.dr ? ' dr' : ''}`} d={o.tlo} /><path class="otk" d={o.lin} /></>)}<path class="skr" d={skrzydla} />
     {h.p.map((q, i) => { const [x, y] = pl(q.r); return <text x={x} y={y + .22} data-p={i}>{q.nr.replace(/^[01]\./, '')}</text>; })}
     <path class="we" d={`M${h.w[0]} ${h.w[1] + .35}l-.32 .6h.64z`} /><text class="ops" x={h.w[0]} y={h.w[1] + 1.4}>wejście</text>
-    {h.g && <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama garażowa</text>}
-  </svg></div>
+    {h.g && <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama</text>}
+  </svg><label class="o3odb"><input type="checkbox" data-lustro><span>Odbicie lustrzane projektu</span></label></div>
   <div class="rzlista"><p class="rzinfo" aria-live="polite"><b>{d.nazwa}</b><span>Wskażcie pomieszczenie na rzucie lub na liście.</span></p>
   <ul>{h.p.map((q, i) => <li><button data-p={i} aria-pressed="false" data-st={ST[q.z]}><i class={`z-${q.z}`}></i><span>{q.nr.replace(/^[01]\./, '')}. {q.n}</span><b>{q.m2} m²</b></button></li>)}<li class="suma"><span>Razem pomieszczenia</span><b>{suma} m²</b></li></ul>
   <p class="uwaga">{uz.map(z => <span class="leg"><i class={`z-${z}`}></i>{ST[z]}</span>)}</p></div>
 </div>
-<p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta{d.wg && ', a garaż to nasza propozycja z powierzchnią z rysunku'}. Układ ścian odtworzono z rzutów, więc położenie ścianek działowych jest przybliżone.</p>
+<p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta{d.wg && ', a garaż to nasza propozycja z powierzchnią z rysunku'}. Ściany i drzwi odtworzyliśmy z rzutów, więc położenie ścianek działowych jest przybliżone. Kierunek otwierania drzwi jest naszą propozycją.</p>
+<script>
+for (const p of document.querySelectorAll('[data-lustro]')) p.addEventListener('change', () => p.closest('.rzsvg').classList.toggle('lustro', p.checked));
+</script>

@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 5.1 z 27.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 5.2 z 27.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -19,7 +19,9 @@
 
 ## Model 3D i wizualizacje
 - Scena: `wizualizacje/scena.py <dom> <A|B|C|D> <lot|ulica|ogrod> 1600 1067 22 plik.png` (Blender/bpy); `glb` jako widok eksportuje model, potem `tools/modele.sh`.
-- Wariant C w oknie 3D i na renderach to odbicie wariantu A. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
+- Strony domu: wszystkie wizualizacje i modele muszą być zgodne z rzutem (garaż i salon po tej samej stronie). Scena Blendera `HX()` jest lustrzana, dlatego obrazy A i C są odbijane po renderowaniu, a modele A i C w `okno3d.js` (`stan.odb` = lustrzane odbicie na życzenie). Raport (tabele słońca i stare rysunki `photo_*`, `plan_*`) liczył wariant A dla odbicia: `RAPORT` w `naslonecznienie.js`; symulator używa `USTAWIENIA`.
+- Elewacje (okładziny, kolory stolarki, kominy, daszki, blacha): `wizualizacje/elewacje.py`; otwarty szczyt `otw` i materiały szczytów `sz` w `houses_data.py`. Nowy materiał `x_<nazwa>` dodać też w `materialy()` w `okno3d.js`. Nowy dom porównać z rzutem i wizualizacją producenta: strona garażu, okna narożne, okładziny, kominy.
+- Rzut na stronie domu: `src/components/Rzut.astro` rysuje ściany i drzwi z klasy `Dom` (`bryla.js`) przy budowaniu. Po zmianie okna: `python3 tools/test3d.py dist KATALOG`.
 - Dane domów: tylko w `wizualizacje/houses_data.py`; `python3 tools/dane.py` tworzy `rzuty.json` i `slonce-domy.json` oraz sprawdza sumy powierzchni.
 - Nowy dom: wpis w `houses_data.py`, wpis w `DOMY` (`src/data/portal.js`), kolumna w tabelach `domy-tabela-ph.html` i `zgodnosc-ph.html`, rendery `nowe_<dom>_A_lot|A_ulica|A_ogrod|C_lot`, modele (`tools/modele.sh`).
 - Podpisy na `locator.jpg`, `gesut_media.jpg` i `teren.jpg`: `python3 tools/poprawki_map.py` (podkłady w `wizualizacje/podklady/`), potem usunąć `public/img/<nazwa>-*` i `node tools/obrazy.mjs`. Napisy muszą mieścić się w ramce rysunku.
@@ -60,3 +62,4 @@
 | 24.12.2026 | 4.2: nowy układ na telefon i tablet (`telefon.css`, `tools/test_mobile.py`), długość podziałek na trzech mapach. |
 | 27.12.2026 | 5.0: spacer po wszystkich domach (`src/skrypty/wnetrze/`, `tools/spacer/`), galerie wnętrz, kąt dachu Padiglione 4 wg producenta 30°. |
 | 27.12.2026 | 5.1: Dom w alokazjach (3 wersje garażu), Domena 124 A, nowy obrys i dach 30° Padiglione 4, drzwi FLiXHOME i Vizji z rzutów, ceny Abakon i Vizja. |
+| 27.12.2026 | 5.2: wizualizacje, modele 3D i symulator zgodne z rzutami (koniec z odbiciem w A), elewacje według projektów, nowe rzuty ze ścianami i drzwiami, przełącznik odbicia. |

@@ -28,10 +28,11 @@ function materialy() {
   const dach = plotno(256, 256, (g, w, h) => { for (let x = 0; x < w; x++) { const f = Math.cos(x / w * Math.PI * 8); const v = Math.round(66 + 13 * f); g.fillStyle = `rgb(${v},${v + 2},${v + 7})`; g.fillRect(x, 0, 1, h); } g.fillStyle = 'rgba(10,10,14,.55)'; for (let j = 0; j < 4; j++) g.fillRect(0, j * h / 4, w, 5); }, [1.2, 1.44]);
   const deski = plotno(256, 256, (g, w, h) => { for (let j = 0; j < 8; j++) { const v = los() * 22; g.fillStyle = `rgb(${150 + v},${104 + v},${70 + v * .7})`; g.fillRect(0, j * h / 8, w, h / 8); g.fillStyle = 'rgba(40,22,10,.6)'; g.fillRect(0, j * h / 8, w, 2); } }, [2, 1.12]);
   return {
-    roof: m('#fff', .75, { map: dach, side: DoubleSide }), deck: m('#fff', .8, { map: deski }), wood: m('#a8713f', .7),
+    roof: m('#fff', .75, { map: dach, side: DoubleSide }), deck: m('#fff', .8, { map: deski }), wood: m('#c49468', .75),
     pave2: m('#fff', .9, { map: plotno(256, 256, cegly(['#8c8983', '#97938c', '#827f7a', '#a09c95'], '#6a6762', 8, 12), [1.92, 1.92]) }),
     path2: m('#fff', .9, { map: plotno(256, 256, cegly(['#b3aca0', '#bdb6aa', '#a9a297'], '#8b8579', 6, 12), [1.92, 1.92]) }),
     plaster: m('#efece4', .95), plinth: m('#6a6d72'), dark: m('#33373d', .5), frame: m('#2d3035', .5), door: m('#6d4a30', .6), garage: m('#4a4f56', .5),
+    wood2: m('#fff', .8, { map: deski }), beton: m('#b9b8b4', .9), stone: m('#cbc5b9', .9), graf: m('#4b4e54', .85), beige: m('#c9b79c', .9), braz: m('#6b4f3d', .8), ramad: m('#8a5a35', .6), doorw: m('#9a6a42', .6), dark2: m('#2a2f36', .3),
     post: m('#d8d3c9'), cap: m('#5a5c60'), soil: m('#4a3728', 1), bark: m('#6e4f38', 1), conc: m('#b4b4b0'), white: m('#eceded', .5), lid: m('#3a6fb5', .6), log: m('#b08a5c'), trunk: m('#6f553d', 1),
     glass: new MeshStandardMaterial({ color: '#4d6274', roughness: .08, metalness: .2, transparent: true, opacity: .55 }),
     gh: new MeshStandardMaterial({ color: '#dff0f4', roughness: .1, transparent: true, opacity: .28, side: DoubleSide, depthWrite: false }),
@@ -83,7 +84,7 @@ export async function otworz(el, dom, stan, zmiana) {
   const rys = () => { r.render(s, kam); const a = Math.atan2(st.target.x - kam.position.x, st.target.y - kam.position.y); zmiana?.({ kompas: MathUtils.radToDeg(a) + OSY[stan.w] }); };
   st.addEventListener('change', rys);
 
-  function kamera() { const f = kam.aspect < 1.4 ? Math.min(1.4 / kam.aspect, 1.7) : 1; st.target.set(PW / 2, 14, 0); const p = { A: [24, -23, 19], B: [-7, -18, 19], C: [6.5, -23, 19], D: [37.5, -18, 19] }[stan.w]; kam.position.set(PW / 2 + (p[0] - PW / 2) * f, 15 + (p[1] - 15) * f, p[2] * f); st.update(); }
+  function kamera() { const f = kam.aspect < 1.4 ? Math.min(1.4 / kam.aspect, 1.7) : 1; st.target.set(PW / 2, 14, 0); const bok = dom === 'p14' ? -9 : 24; /* P.14: widok na otwarty szczyt */ const p = { A: stan.odb ? [bok, -23, 19] : [PW - bok, -23, 19], B: [-7, -18, 19], C: stan.odb ? [bok, -23, 19] : [PW - bok, -23, 19], D: [37.5, -18, 19] }[stan.w]; kam.position.set(PW / 2 + (p[0] - PW / 2) * f, 15 + (p[1] - 15) * f, p[2] * f); st.update(); }
   function swiatlo() {
     const { az, el } = slonce(stan.d, stan.t), k = MathUtils.degToRad(az - OSY[stan.w]), e = MathUtils.degToRad(Math.max(el, 1.5));
     slo.position.set(PW / 2 + Math.sin(k) * Math.cos(e) * 90, PD / 2 + Math.cos(k) * Math.cos(e) * 90, Math.sin(e) * 90);
@@ -100,7 +101,7 @@ export async function otworz(el, dom, stan, zmiana) {
     if (moj !== nr) return; if (akt) s.remove(akt); swiatla.length = 0; stan.w = w;
     akt = new Group(); const D = new Group(); D.matrixAutoUpdate = false; D.matrix.set(...j.m.flat()); D.add(d); akt.add(D, t, raz('r' + uk, () => rosliny(j.p)));
     j.l.concat(j.k.slice(0, 3)).slice(0, 7).forEach((p, i) => { const l = new PointLight('#ffb468', 0, i < j.l.length ? 11 : 6, 1.7); l.position.set(p[0], p[1], p[2]); l.userData.moc = i < j.l.length ? 16 : 7; swiatla.push(l); akt.add(l); });
-    if (w === 'C') { akt.scale.x = -1; akt.position.x = PW; } s.add(akt); ulica(w === 'A' || w === 'B' ? 'ul. Brzozowa' : 'ul. Świerkowa'); if (zKamera) kamera(); swiatlo(); zmiana?.({ laduje: false });
+    if (uk === 'A' && !stan.odb) { akt.scale.x = -1; akt.position.x = PW; } /* model A z Blendera jest odbity; bez odbicia pokazujemy dom jak na rzucie */ s.add(akt); ulica(w === 'A' || w === 'B' ? 'ul. Brzozowa' : 'ul. Świerkowa'); if (zKamera) kamera(); swiatlo(); zmiana?.({ laduje: false });
   }
   const wymiar = () => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; r.setSize(w, h, false); const stary = kam.aspect; kam.aspect = w / h; kam.updateProjectionMatrix(); if (akt) { if (Math.abs(stary / kam.aspect - 1) > .15) kamera(); else rys(); } };
   new ResizeObserver(wymiar).observe(el); wymiar(); await wariant(stan.w);

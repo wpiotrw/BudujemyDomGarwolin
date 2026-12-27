@@ -1,7 +1,9 @@
 // Silnik nasłonecznienia: układ rzutu (x w prawo, y w stronę frontu, z w górę, metry).
 // Promień z punktu okna lub tarasu do słońca sprawdzamy ze ścianami (wielokąt o wysokości h) i dachem czterospadowym z okapem.
 const R = Math.PI / 180, SZ = 51.8808, DL = 21.6331;
-export const USTAWIENIA = { A: { f: 330, l: true, n: '2221' }, B: { f: 60, l: false, n: '2221' }, C: { f: 150, l: false, n: '2224' }, D: { f: 60, l: false, n: '2224' } };
+export const USTAWIENIA = { A: { f: 330, l: false, n: '2221' }, B: { f: 60, l: false, n: '2221' }, C: { f: 150, l: false, n: '2224' }, D: { f: 60, l: false, n: '2224' } };
+// raport liczył wariant A dla odbicia lustrzanego projektu
+export const RAPORT = { ...USTAWIENIA, A: { f: 330, l: true, n: '2221' } };
 export const letni = dn => dn >= 87 && dn < 304; // 28 marca – 30 października 2027
 export const dzienRoku = (m, d) => Math.round((Date.UTC(2027, m - 1, d) - Date.UTC(2027, 0, 0)) / 864e5);
 export const dataDnia = dn => new Date(Date.UTC(2027, 0, dn));
@@ -79,7 +81,7 @@ export const STRONY = [['N', 330, 'północy'], ['E', 60, 'wschodu'], ['S', 150,
 // środek domu w układzie działki: X wzdłuż ulicy, Y w głąb (0 = granica od ulicy); działka 30,5 × 36 m
 export function miejsce(H, baza, f, l) {
   const PW = 30.5, PD = 36, bz = baza < 'C', ax = bz ? 240 : 60, ay = bz ? 150 : 330, q = USTAWIENIA[baza], bok = baza === 'B' || baza === 'D', fo = Math.min(7.5, 26.5 - H.D);
-  let x = bok ? (baza === 'B' ? fo + H.D / 2 : PW - fo - H.D / 2) : (H.mx ?? 4) + H.W / 2, y = 6 + (bok ? H.W : H.D) / 2; const nr = [];
+  let x = bok ? (baza === 'B' ? fo + H.D / 2 : PW - fo - H.D / 2) : l ? (H.mx ?? 4) + H.W / 2 : PW - (H.mx ?? 4) - H.W / 2, y = 6 + (bok ? H.W : H.D) / 2; const nr = [];
   for (const [, p] of H.s) for (const [px, py] of p) { const dx = px - H.W / 2, dy = py - H.D / 2, ex = (l ? f + 90 : f - 90) * R, ey = f * R, e = dx * Math.sin(ex) + dy * Math.sin(ey), n = dx * Math.cos(ex) + dy * Math.cos(ey); nr.push([e * Math.sin(ax * R) + n * Math.cos(ax * R), e * Math.sin(ay * R) + n * Math.cos(ay * R)]); }
   const a = Math.min(...nr.map(p => p[0])), b = Math.max(...nr.map(p => p[0])), c = Math.min(...nr.map(p => p[1])), d = Math.max(...nr.map(p => p[1]));
   if (q.f !== f || q.l !== l) { x = b - a > PW - 8 ? PW / 2 - (a + b) / 2 : Math.min(PW - 4 - b, Math.max(4 - a, x)); y = d - c > PD - 10 ? PD / 2 - (c + d) / 2 : Math.max(6 - c, Math.min(y, PD - 4 - d)); }
