@@ -4,7 +4,7 @@ import { DOMY, FIRMYW } from '../data/portal.js';
 import { WN } from '../skrypty/wnetrze/dane.js';
 import '../styles/spacer.css';
 ---
-<Strona tytul="Spacer po domu" opis="Wirtualny spacer po jedenastu domach: umeblowane pokoje, kuchnia, łazienki, garderoby, spiżarnia i garaż.">
+<Strona tytul="Spacer po domu" opis="Wirtualny spacer po dwunastu domach: umeblowane pokoje, kuchnia, łazienki, garderoby, spiżarnia i garaż.">
 <div class="szer sp" data-spacer>
   <div class="synag"><h1>Spacer po domu</h1><p>Wejdźcie do środka i obejrzyjcie każde pomieszczenie, od drzwi wejściowych po garaż. Meble są przykładowe, a wymiary pomieszczeń pochodzą z rzutów producentów.</p></div>
   <label class="spdom">Dom<select data-spdom>{FIRMYW.map(([f, l]) => <optgroup label={f}>{l.map(d => <option value={d.id} data-slug={d.slug} data-zr={WN[d.id].zr}>{d.nazwa}</option>)}</optgroup>)}</select></label>

@@ -14,7 +14,7 @@ const UJ = [['lot', 'Z lotu', 'widok z góry'], ['ulica', 'Od ulicy', 'widok od 
 const gal = d.tab ? WAR.slice(0, 1) : WAR; // domy P.Homes mają na razie wizualizacje ustawienia A
 const wid = gal.flatMap(([w, n, o]) => UJ.map(([u, , uo]) => [w, u, `Działka ${n}, wariant ${w}: ${o} – ${uo}`]));
 const plan = kolumna('zgodnosc' + (d.tab || ''), d.kol), dane = kolumna('domy-tabela' + (d.tab || ''), d.kol);
-const spis = [['dane', 'Dane i cena'], ['rzut', 'Rzut'], ['plan', 'Plan miejscowy'], ['ocena', d.tab ? 'Zalety i ryzyka' : 'Ściany i ryzyka'], ['dz2221', 'Na działce 2221'], ['dz2224', 'Na działce 2224']];
+const spis = [['dane', 'Dane i cena'], ['rzut', 'Rzuty'], ['plan', 'Plan miejscowy'], ['ocena', d.tab ? 'Zalety i ryzyka' : 'Ściany i ryzyka'], ['dz2221', 'Na działce 2221'], ['dz2224', 'Na działce 2224']];
 ---
 <Strona tytul={d.nazwa} opis={`${d.nazwa}, ${d.firma}: wizualizacje, wymiary, cena, zgodność z planem i ustawienie na działkach.`}>
 <section class="dhero">
@@ -25,13 +25,15 @@ const spis = [['dane', 'Dane i cena'], ['rzut', 'Rzut'], ['plan', 'Plan miejscow
 <div class="szer dtyt"><div><h1>{d.nazwa}</h1><p class="firma">{d.firma}</p>{wer.length > 1 && <nav class="seg wers" aria-label="Wersja garażu">{wer.map(x => <a href={`/domy/${x.slug}/`} aria-current={x === d ? 'page' : undefined}>{x.wer}</a>)}</nav>}</div>
 <dl class="klucz"><div><dt>Powierzchnia</dt><dd>{d.metraz}</dd></div><div><dt>Obrys</dt><dd>{d.obrys}</dd></div><div><dt>Garaż</dt><dd>{d.garaz}</dd></div><div><dt>Cena</dt><dd>{d.cena}</dd><small>{d.cenaOpis}</small></div></dl></div>
 <section class="szer wnetrza" id="wnetrza"><div class="nagl"><h2>Wnętrza</h2><p>Przejdźcie przez cały dom, od wejścia do ostatniego pomieszczenia. Meble i kolory są przykładowe.</p></div>
-  <div class="wngal">{[['salon', 'Pokój dzienny'], ['kuchnia', 'Kuchnia'], ['sypialnia', 'Sypialnia rodziców'], ['dziecko', 'Pokój dziecka']].map(([k, n]) => <a href={`/spacer/?dom=${d.id}`}><span set:html={obraz(`spacer_${d.id}_${k}`, `${d.nazwa}: ${n.toLowerCase()} z przykładowymi meblami`, { sizes: '(max-width:700px) 100vw, 50vw' })} /><b>{n}</b></a>)}</div>
+  {d.wn ? <div class="wngal nowe">{d.wn.map(([k, n]) => <figure><button class="zoom" data-src={pelny(`wnetrze_${d.id}_${k}`)} aria-label={`Powiększ: ${n}`} set:html={obraz(`wnetrze_${d.id}_${k}`, `${d.nazwa}: ${n.toLowerCase()}, wizualizacja poglądowa`, { sizes: '(max-width:700px) 100vw, 50vw' })} /><figcaption>{n}</figcaption></figure>)}</div> :
+  <div class="wngal">{[['salon', 'Pokój dzienny'], ['kuchnia', 'Kuchnia'], ['sypialnia', 'Sypialnia rodziców'], ['dziecko', 'Pokój dziecka']].map(([k, n]) => <a href={`/spacer/?dom=${d.id}`}><span set:html={obraz(`spacer_${d.id}_${k}`, `${d.nazwa}: ${n.toLowerCase()} z przykładowymi meblami`, { sizes: '(max-width:700px) 100vw, 50vw' })} /><b>{n}</b></a>)}</div>}
+  {d.wn && <p class="uwaga">Wizualizacje poglądowe. Ściany, okna i drzwi pochodzą z rzutu, a meble, kolory i widok za oknem są przykładowe.</p>}
   <a class="guz pelny" href={`/spacer/?dom=${d.id}`}>Zacznij spacer po domu</a></section>
 <Okno3D d={d} />
 <div class="szer uklad"><nav class="spis" aria-label="Na tej stronie">{spis.map(([a, b]) => <a href={`#${a}`}>{b}</a>)}</nav>
 <div class="art">
   <section id="dane"><h2>Dane i cena</h2><dl class="lista">{dane.map(([a, b]) => <div><dt set:html={a} /><dd set:html={b} /></div>)}</dl></section>
-  <section id="rzut"><h2>Rzut z pomieszczeniami</h2><Rzut d={d} /></section>
+  <section id="rzut"><h2>Rzuty z pomieszczeniami</h2><Rzut d={d} /></section>
   <section id="plan"><h2>Zgodność z planem miejscowym</h2><dl class="lista">{plan.map(([a, b]) => <div><dt set:html={a} /><dd set:html={b} /></div>)}</dl><p><a href="/plan-miejscowy/">Wszystkie ustalenia planu i porównanie domów</a></p></section>
   <section id="ocena"><h2>{d.tab ? 'Zalety i ryzyka' : 'Ściany i ryzyka'}</h2>{d.tab ? <div class="dwie plry"><div><h3>Co przemawia za</h3><ul>{d.plusy.map(x => <li>{x}</li>)}</ul></div><div><h3>Na co uważać</h3><ul>{d.ryzyka.map(x => <li>{x}</li>)}</ul></div></div> : <div class="wizyt" set:html={wizytowka(i)} />}<p><a href="/technologia/">Technologia ścian i opinie właścicieli</a></p></section>
   {['2221', '2224'].map(p => <section id={`dz${p}`}><h2>Na działce {p}</h2>{d.id === 'abakon' && <NaDzialce d={d} p={p} />}{d.tab ? <NaDzialce d={d} p={p} /> : <div set:html={fragment(`dom-${d.id}-${p}`)} />}</section>)}

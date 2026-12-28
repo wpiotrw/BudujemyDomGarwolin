@@ -1,7 +1,7 @@
 # CLAUDE.md – portal „Dom w Garwolinie”
 
 ## Status
-- Wersja 5.2 z 27.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
+- Wersja 5.4 z 28.12.2026 na https://domgarwolin.azureme.pl (Astro, publikacja przez `.github/workflows/publikacja.yml` po każdym commicie w `main`).
 - GitHub Settings > Pages > Source: „GitHub Actions” (od 22.12.2026). Domena: `public/CNAME`, rekordy CNAME i TXT w OVH bez zmian.
 - Poprzednia wersja 2.4 (jeden plik `index.html`): commit `d839e49`.
 
@@ -36,6 +36,24 @@
 - Drzwi wszystkich domów są z rzutów producentów. Wyjątki: przejście z garażu w Padiglione 4 (`zr: 'garaz'`) i garaże przy Domu w alokazjach (`dolaczony`, `osobny`) to nasza propozycja. `osobno` w `dane.js` = garaż bez połączenia z domem.
 - Role pokoi nazywać ogólnie (pokój ucznia, pokój małego dziecka), bez informacji o rodzinie.
 
+## Wnętrza i rzuty 3D (Blender)
+- `node tools/spacer/eksport.mjs /home/claude/r3d/wn` (układ ze spaceru) → `python3 wizualizacje/get_wn.py /home/claude/r3d` (modele Poly Haven) → `python3 wizualizacje/auto.py podglad /tmp` (tworzy `mod/auto.blend`) → `python3 wizualizacje/wnetrza.py <dom> gora 1600 1100 40 rzut3d_<dom>.png`; kadr pokoju: `<dom> x,y,z,cx,cy,cz,ogniskowa 1600 1067 72 plik.png` (układ domu). Zmienne: `OPASKA` (podświetlany pas sufitu, prostokąty), `EKSP`, `LAMPY`, `DZIEN`, `TLO`, `SLONCE`.
+- Tekstury ambientCG: WoodFloor051, Wood049, Fabric030, Fabric061, Carpet013, Marble012, Concrete034, Plaster001, Leather026, Grass004. Ładne modele mebli: słownik `WL` w `wnetrza.py`; reszta idzie z `meble.js`.
+- Obrazy: `obrazy/rzut3d_<dom>.jpg` i `obrazy/wnetrze_<dom>_<kadr>.jpg`; dom z kadrami ma pole `wn` w `portal.js`. Po każdej zmianie układu mebli (`ustaw.mjs`) wyrenderować rzut 3D na nowo.
+- Samochód: własny projekt kombi bez znaków marki, gabaryt 4,70 × 1,83 × 1,47 m. Siatka do spaceru: `python3 wizualizacje/auto_siatka.py` → `auto-siatka.js`, potem światło od nowa.
+
+## Nowy dom krok po kroku (od zera)
+0. Nowe środowisko: sklonować repo, `bash wizualizacje/przygotuj.sh` (Blender, tekstury, modele, samochód, program światła).
+1. Źródło: strona projektu – metraże wszystkich pomieszczeń, wymiary, dach, koszty; obejrzeć rzut z wymiarami, 4 elewacje i wizualizacje. Grafik producenta nie zapisywać w repo ani nie publikować.
+2. Skala rzutu: obrys w pikselach / wymiary w metrach. Układ: x w prawo, y w dół (front = największe y), (0, 0) w lewym górnym rogu obrysu. Linie między pokojami to osie ścianek (rysują się po 6 cm z każdej strony), ściana zewnętrzna ma grubość `t` do środka obrysu. Przy wnęce lub schodku pokój dostaje drugi prostokąt z pustym metrażem, żeby ściana wyszła na całą grubość.
+3. `wizualizacje/houses_data.py`: obrys, dachy (`er` = kalenica niższego skrzydła), otwory `O(oś, linia, od, do, parapet, wysokość, rodzaj, zwrot)`, pomieszczenia, tarasy (oba wymagane), wejście, brama. `tools/dane.py`: suma metraży w `SUMY`.
+4. `wizualizacje/elewacje.py`: kolory stolarki, okładziny, kominy z wizualizacji producenta.
+5. `src/skrypty/wnetrze/dane.js`: `t`, role pokoi, `otw` (przejścia bez drzwi), drzwi `[oś ściany, linia, środek, szerokość]`, ciągi kuchenne, wyspa, meble salonu.
+6. `src/data/portal.js` (`DOMY`, `WERSJA`, `DATA`), tabele `domy-tabela-*.html` i `zgodnosc-*.html`, `zrodla-ogolne.html`, `tech-kto.html`, liczby domów na stronie głównej i w spacerze, `historia.html`, `metryczka.html`, ten plik.
+7. Szybki podgląd: `scena.py <dom> A ulica 760 507 6` i `wnetrza.py <dom> gora 1200 960 12`. Porównać z producentem: strona garażu, okna narożne, drzwi, okładziny, kominy. Dopiero potem `bash tools/nowy_dom.sh <dom>` w tle.
+8. Testy: `test_slonce.mjs`, `test_mobile.py`, `test.py`, `test3d.py`, skan danych prywatnych; commit, push do `main`, porównanie plików na żywo, kopia zip + bundle do ClaudeBackups z kontrolą SHA-256.
+Nie zmieniać `meble.js` ani `auto-siatka.js` w trakcie liczenia światła: plik światła musi pasować do geometrii.
+
 ## Symulator nasłonecznienia (/slonce/)
 - Obliczenia: `src/skrypty/naslonecznienie.js`; dane domów: `src/data/slonce-domy.json`; widok 3D: `symulator3d.js`; sterowanie: `symulator.js`.
 - Po zmianie: `node tools/test_slonce.mjs` (musi dać „ZGODNE Z RAPORTEM”) i `python3 tools/test_symulator.py dist KATALOG`.
@@ -63,3 +81,5 @@
 | 27.12.2026 | 5.0: spacer po wszystkich domach (`src/skrypty/wnetrze/`, `tools/spacer/`), galerie wnętrz, kąt dachu Padiglione 4 wg producenta 30°. |
 | 27.12.2026 | 5.1: Dom w alokazjach (3 wersje garażu), Domena 124 A, nowy obrys i dach 30° Padiglione 4, drzwi FLiXHOME i Vizji z rzutów, ceny Abakon i Vizja. |
 | 27.12.2026 | 5.2: wizualizacje, modele 3D i symulator zgodne z rzutami (koniec z odbiciem w A), elewacje według projektów, nowe rzuty ze ścianami i drzwiami, przełącznik odbicia. |
+| 28.12.2026 | 5.3: rzuty 3D wszystkich domów (`wnetrza.py`), wizualizacje wnętrz Domeny 124 A, nowy samochód kombi (`auto.py`). |
+| 28.12.2026 | 5.4: dom Domena 163 A1 (`domena163`). |

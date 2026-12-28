@@ -2,7 +2,7 @@
 import json,os,sys
 K=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,K+'/wizualizacje')
 from houses_data import HOUSES
-rz={}; sl={}; SUMY=dict(sg1=144.62,abakon=161.45,flix=122.73,vizja=126.89,p1=174.58,p2=193.15,p13=151.68,p14=119.14,p21=174.16,alok=143.6,alokg=175.79,alokw=174.92,domena=166.99)
+rz={}; sl={}; SUMY=dict(sg1=144.62,abakon=161.45,flix=122.73,vizja=126.89,p1=174.58,p2=193.15,p13=151.68,p14=119.14,p21=174.16,alok=143.6,alokg=175.79,alokw=174.92,domena=166.99,domena163=169.56)
 for k,h in HOUSES.items():
     R=[]; ost=None
     for n,a,x0,y0,x1,y1,z in h['rooms']:

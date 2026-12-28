@@ -1,4 +1,5 @@
 ---
+import { obraz, pelny } from '../lib/tresc.js';
 import RZ from '../data/rzuty.json';
 import SL from '../data/slonce-domy.json';
 import WNE from '../data/wnetrza.json';
@@ -27,11 +28,12 @@ const skrzydla = D3.drzwi.map((q, i) => { if (q.otw) return ''; const [a, b] = W
     <path class="we" d={`M${h.w[0]} ${h.w[1] + .35}l-.32 .6h.64z`} /><text class="ops" x={h.w[0]} y={h.w[1] + 1.4}>wejście</text>
     {h.g && <text class="ops" x={(h.g[0] + h.g[1]) / 2} y={h.g[2] + .75}>brama</text>}
   </svg><label class="o3odb"><input type="checkbox" data-lustro><span>Odbicie lustrzane projektu</span></label></div>
+  <figure class="rz3d"><button class="zoom" data-src={pelny(`rzut3d_${d.id}`)} aria-label="Powiększ rzut 3D" set:html={obraz(`rzut3d_${d.id}`, `${d.nazwa}: umeblowany rzut 3D z góry`, { sizes: '(max-width:1020px) 100vw, 45vw' })} /><figcaption>Rzut 3D z przykładowymi meblami. Dotknijcie, żeby powiększyć.</figcaption></figure>
   <div class="rzlista"><p class="rzinfo" aria-live="polite"><b>{d.nazwa}</b><span>Wskażcie pomieszczenie na rzucie lub na liście.</span></p>
   <ul>{h.p.map((q, i) => <li><button data-p={i} aria-pressed="false" data-st={ST[q.z]}><i class={`z-${q.z}`}></i><span>{q.nr.replace(/^[01]\./, '')}. {q.n}</span><b>{q.m2} m²</b></button></li>)}<li class="suma"><span>Razem pomieszczenia</span><b>{suma} m²</b></li></ul>
   <p class="uwaga">{uz.map(z => <span class="leg"><i class={`z-${z}`}></i>{ST[z]}</span>)}</p></div>
 </div>
 <p class="uwaga">Front domu (wejście i garaż) jest na dole. Powierzchnie pochodzą z rzutów producenta{d.wg && ', a garaż to nasza propozycja z powierzchnią z rysunku'}. Ściany i drzwi odtworzyliśmy z rzutów, więc położenie ścianek działowych jest przybliżone. Kierunek otwierania drzwi jest naszą propozycją.</p>
 <script>
-for (const p of document.querySelectorAll('[data-lustro]')) p.addEventListener('change', () => p.closest('.rzsvg').classList.toggle('lustro', p.checked));
+for (const p of document.querySelectorAll('[data-lustro]')) p.addEventListener('change', () => p.closest('.rzut').classList.toggle('lustro', p.checked));
 </script>

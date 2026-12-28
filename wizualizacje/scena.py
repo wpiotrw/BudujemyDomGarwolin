@@ -55,7 +55,7 @@ M=dict(
  plaster=new('plaster',(.80,.78,.735),.9), plinth=new('plinth',(.13,.135,.145),.8), dark=new('dark',(.022,.024,.028),.42,.3),
  frame=new('frame',(.03,.033,.038),.35,.3), door=new('door',(.16,.085,.045),.45), garage=new('garage',(.045,.05,.057),.4,.3),
  post=new('post',(.62,.60,.56),.85), cap=new('cap',(.10,.10,.11),.7), soil=new('soil',(.045,.028,.018),.95), bark=new('bark',(.11,.06,.035),.95),
- beton=tex('beton','Concrete034',2.2,sat=.3,val=1.25,bump=.3), graf=new('graf',(.085,.088,.095),.85), beige=new('beige',(.52,.47,.41),.9), braz=new('braz',(.24,.15,.10),.8), ramad=new('ramad',(.40,.24,.11),.5), doorw=new('doorw',(.36,.21,.10),.5), dark2=new('dark2',(.012,.014,.018),.12,.2),
+ beton=tex('beton','Concrete034',2.2,sat=.3,val=1.25,bump=.3), graf=new('graf',(.085,.088,.095),.85), szary=new('szary',(.27,.25,.23),.85), beige=new('beige',(.52,.47,.41),.9), braz=new('braz',(.24,.15,.10),.8), ramad=new('ramad',(.40,.24,.11),.5), doorw=new('doorw',(.36,.21,.10),.5), dark2=new('dark2',(.012,.014,.018),.12,.2),
  conc=new('conc',(.45,.45,.44),.85), white=new('white',(.75,.76,.77),.4), lamp=new('lamp',em=(1,.62,.28),es=28), room=new('room',(.8,.65,.45),em=(1,.60,.27),es=2.3),
  curtain=new('curtain',(.85,.8,.72),.9,em=(1,.72,.42),es=.9), lid=new('lid',(.03,.10,.32),.5))
 
@@ -111,7 +111,7 @@ def light(p,e,c=(1,.62,.30),r=.06):
 # ---------- dom
 PZ=.30; T=.36
 X0,X1,Y0,Y1=OX,OX+HW,6.0,6.0+HD
-PH=hk[0]=='p' or hk=='abakon' or hk[:4]=='alok' or hk=='domena'; GAR=h['garage_door'] is not None
+PH=hk[0]=='p' or hk=='abakon' or hk[:4]=='alok' or hk[:6]=='domena'; GAR=h['garage_door'] is not None
 ENT=h['entrance']; g0,g1,gy=h['garage_door'] or (12.2,14.8,10.0); DX=HX(ENT[0]); DY=HY(ENT[1])
 def bxg(face,val,out,a,b,z0,z1,n0,n1,m,bev=0):
     if face=='y': return box(HX(a),HX(b),HY(val+out*n0),HY(val+out*n1),z0+PZ,z1+PZ,m,bev)

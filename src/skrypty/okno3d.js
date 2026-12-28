@@ -32,7 +32,7 @@ function materialy() {
     pave2: m('#fff', .9, { map: plotno(256, 256, cegly(['#8c8983', '#97938c', '#827f7a', '#a09c95'], '#6a6762', 8, 12), [1.92, 1.92]) }),
     path2: m('#fff', .9, { map: plotno(256, 256, cegly(['#b3aca0', '#bdb6aa', '#a9a297'], '#8b8579', 6, 12), [1.92, 1.92]) }),
     plaster: m('#efece4', .95), plinth: m('#6a6d72'), dark: m('#33373d', .5), frame: m('#2d3035', .5), door: m('#6d4a30', .6), garage: m('#4a4f56', .5),
-    wood2: m('#fff', .8, { map: deski }), beton: m('#b9b8b4', .9), stone: m('#cbc5b9', .9), graf: m('#4b4e54', .85), beige: m('#c9b79c', .9), braz: m('#6b4f3d', .8), ramad: m('#8a5a35', .6), doorw: m('#9a6a42', .6), dark2: m('#2a2f36', .3),
+    wood2: m('#fff', .8, { map: deski }), beton: m('#b9b8b4', .9), stone: m('#cbc5b9', .9), graf: m('#4b4e54', .85), szary: m('#8d8984', .85), beige: m('#c9b79c', .9), braz: m('#6b4f3d', .8), ramad: m('#8a5a35', .6), doorw: m('#9a6a42', .6), dark2: m('#2a2f36', .3),
     post: m('#d8d3c9'), cap: m('#5a5c60'), soil: m('#4a3728', 1), bark: m('#6e4f38', 1), conc: m('#b4b4b0'), white: m('#eceded', .5), lid: m('#3a6fb5', .6), log: m('#b08a5c'), trunk: m('#6f553d', 1),
     glass: new MeshStandardMaterial({ color: '#4d6274', roughness: .08, metalness: .2, transparent: true, opacity: .55 }),
     gh: new MeshStandardMaterial({ color: '#dff0f4', roughness: .1, transparent: true, opacity: .28, side: DoubleSide, depthWrite: false }),
